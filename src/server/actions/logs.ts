@@ -8,6 +8,7 @@ import { todayFor } from "@/server/clock";
 import { db } from "@/server/db/client";
 import { isLocalDate, type LocalDate } from "@/server/domain/dates";
 import { listLogs } from "@/server/queries/logs";
+import * as errorTags from "@/server/services/error-tags.service";
 import * as practice from "@/server/services/practice.service";
 
 import { action } from "./action";
@@ -27,6 +28,7 @@ const fields = {
   attempts: z.number().int().min(1).max(50).optional(),
   patternTags: z.array(pattern).max(18).optional(),
   errorTypes: z.array(errorType).max(5).optional(),
+  customErrorTagIds: z.array(z.uuid()).max(30).optional(),
   notes: z.string().max(2000).nullish(),
 };
 
@@ -68,7 +70,30 @@ export const listLogsAction = action(
     pattern: pattern.optional(),
     outcome: outcome.optional(),
     errorType: errorType.optional(),
+    errorTagId: z.uuid().optional(),
     cursor: z.string().max(500).optional(),
   }),
   async (input, user) => listLogs(db(), user.id, input),
 );
+
+const tagLabel = z.string().max(100);
+
+export const createErrorTagAction = action(z.object({ label: tagLabel }), async (input, user) => {
+  const tag = await errorTags.createErrorTag(db(), user.id, input);
+  refresh();
+  return tag;
+});
+
+export const renameErrorTagAction = action(
+  z.object({ id: z.uuid(), label: tagLabel }),
+  async (input, user) => {
+    const tag = await errorTags.renameErrorTag(db(), user.id, input);
+    refresh();
+    return tag;
+  },
+);
+
+export const deleteErrorTagAction = action(z.object({ id: z.uuid() }), async (input, user) => {
+  await errorTags.deleteErrorTag(db(), user.id, input);
+  refresh();
+});

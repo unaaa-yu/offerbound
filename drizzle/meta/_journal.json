@@ -15,6 +15,13 @@
       "when": 1796750996324,
       "tag": "0001_title_trgm",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796753681365,
+      "tag": "0002_custom_error_tags",
+      "breakpoints": true
     }
   ]
 }

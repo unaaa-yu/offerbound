@@ -5,6 +5,7 @@ import { practiceLogs, problems } from "@/server/db/schema";
 import type { LocalDate } from "@/server/domain/dates";
 import type { Difficulty } from "@/server/domain/quota";
 import type { Outcome } from "@/server/domain/status";
+import type { ErrorTag } from "@/server/services/error-tags.service";
 import { tagsForLogs, type ErrorType, type LogSource } from "@/server/services/practice.service";
 
 export type LogFilters = {
@@ -13,6 +14,7 @@ export type LogFilters = {
   pattern?: string;
   outcome?: Outcome;
   errorType?: ErrorType;
+  errorTagId?: string;
   problemId?: number;
 };
 
@@ -33,6 +35,7 @@ export type LogRow = {
   };
   patternTags: string[];
   errorTypes: ErrorType[];
+  customErrors: ErrorTag[];
 };
 
 export type LogPage = { rows: LogRow[]; nextCursor: string | null };
@@ -95,6 +98,9 @@ export async function listLogs(
           : undefined,
         filters.errorType
           ? tagExists(sql`t.layer = 'error' and t.error_type = ${filters.errorType}`)
+          : undefined,
+        filters.errorTagId
+          ? tagExists(sql`t.layer = 'error' and t.error_tag_id = ${filters.errorTagId}`)
           : undefined,
         cursor
           ? sql`(${practiceLogs.practicedOn}, ${practiceLogs.loggedAt}, ${practiceLogs.id}) < (${cursor.practicedOn}::date, ${cursor.loggedAt}::timestamptz, ${cursor.id}::uuid)`
