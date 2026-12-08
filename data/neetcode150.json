@@ -1,0 +1,752 @@
+[
+  {
+    "slug": "contains-duplicate",
+    "pattern": "arrays-hashing",
+    "order": 1
+  },
+  {
+    "slug": "valid-anagram",
+    "pattern": "arrays-hashing",
+    "order": 2
+  },
+  {
+    "slug": "two-sum",
+    "pattern": "arrays-hashing",
+    "order": 3
+  },
+  {
+    "slug": "group-anagrams",
+    "pattern": "arrays-hashing",
+    "order": 4
+  },
+  {
+    "slug": "top-k-frequent-elements",
+    "pattern": "arrays-hashing",
+    "order": 5
+  },
+  {
+    "slug": "product-of-array-except-self",
+    "pattern": "arrays-hashing",
+    "order": 6
+  },
+  {
+    "slug": "valid-sudoku",
+    "pattern": "arrays-hashing",
+    "order": 7
+  },
+  {
+    "slug": "encode-and-decode-strings",
+    "pattern": "arrays-hashing",
+    "order": 8
+  },
+  {
+    "slug": "longest-consecutive-sequence",
+    "pattern": "arrays-hashing",
+    "order": 9
+  },
+  {
+    "slug": "valid-palindrome",
+    "pattern": "two-pointers",
+    "order": 10
+  },
+  {
+    "slug": "two-sum-ii-input-array-is-sorted",
+    "pattern": "two-pointers",
+    "order": 11
+  },
+  {
+    "slug": "3sum",
+    "pattern": "two-pointers",
+    "order": 12
+  },
+  {
+    "slug": "container-with-most-water",
+    "pattern": "two-pointers",
+    "order": 13
+  },
+  {
+    "slug": "trapping-rain-water",
+    "pattern": "two-pointers",
+    "order": 14
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock",
+    "pattern": "sliding-window",
+    "order": 15
+  },
+  {
+    "slug": "longest-substring-without-repeating-characters",
+    "pattern": "sliding-window",
+    "order": 16
+  },
+  {
+    "slug": "longest-repeating-character-replacement",
+    "pattern": "sliding-window",
+    "order": 17
+  },
+  {
+    "slug": "permutation-in-string",
+    "pattern": "sliding-window",
+    "order": 18
+  },
+  {
+    "slug": "minimum-window-substring",
+    "pattern": "sliding-window",
+    "order": 19
+  },
+  {
+    "slug": "sliding-window-maximum",
+    "pattern": "sliding-window",
+    "order": 20
+  },
+  {
+    "slug": "valid-parentheses",
+    "pattern": "stack",
+    "order": 21
+  },
+  {
+    "slug": "min-stack",
+    "pattern": "stack",
+    "order": 22
+  },
+  {
+    "slug": "evaluate-reverse-polish-notation",
+    "pattern": "stack",
+    "order": 23
+  },
+  {
+    "slug": "generate-parentheses",
+    "pattern": "stack",
+    "order": 24
+  },
+  {
+    "slug": "daily-temperatures",
+    "pattern": "stack",
+    "order": 25
+  },
+  {
+    "slug": "car-fleet",
+    "pattern": "stack",
+    "order": 26
+  },
+  {
+    "slug": "largest-rectangle-in-histogram",
+    "pattern": "stack",
+    "order": 27
+  },
+  {
+    "slug": "binary-search",
+    "pattern": "binary-search",
+    "order": 28
+  },
+  {
+    "slug": "search-a-2d-matrix",
+    "pattern": "binary-search",
+    "order": 29
+  },
+  {
+    "slug": "koko-eating-bananas",
+    "pattern": "binary-search",
+    "order": 30
+  },
+  {
+    "slug": "find-minimum-in-rotated-sorted-array",
+    "pattern": "binary-search",
+    "order": 31
+  },
+  {
+    "slug": "search-in-rotated-sorted-array",
+    "pattern": "binary-search",
+    "order": 32
+  },
+  {
+    "slug": "time-based-key-value-store",
+    "pattern": "binary-search",
+    "order": 33
+  },
+  {
+    "slug": "median-of-two-sorted-arrays",
+    "pattern": "binary-search",
+    "order": 34
+  },
+  {
+    "slug": "reverse-linked-list",
+    "pattern": "linked-list",
+    "order": 35
+  },
+  {
+    "slug": "merge-two-sorted-lists",
+    "pattern": "linked-list",
+    "order": 36
+  },
+  {
+    "slug": "reorder-list",
+    "pattern": "linked-list",
+    "order": 37
+  },
+  {
+    "slug": "remove-nth-node-from-end-of-list",
+    "pattern": "linked-list",
+    "order": 38
+  },
+  {
+    "slug": "copy-list-with-random-pointer",
+    "pattern": "linked-list",
+    "order": 39
+  },
+  {
+    "slug": "add-two-numbers",
+    "pattern": "linked-list",
+    "order": 40
+  },
+  {
+    "slug": "linked-list-cycle",
+    "pattern": "linked-list",
+    "order": 41
+  },
+  {
+    "slug": "find-the-duplicate-number",
+    "pattern": "linked-list",
+    "order": 42
+  },
+  {
+    "slug": "lru-cache",
+    "pattern": "linked-list",
+    "order": 43
+  },
+  {
+    "slug": "merge-k-sorted-lists",
+    "pattern": "linked-list",
+    "order": 44
+  },
+  {
+    "slug": "reverse-nodes-in-k-group",
+    "pattern": "linked-list",
+    "order": 45
+  },
+  {
+    "slug": "invert-binary-tree",
+    "pattern": "trees",
+    "order": 46
+  },
+  {
+    "slug": "maximum-depth-of-binary-tree",
+    "pattern": "trees",
+    "order": 47
+  },
+  {
+    "slug": "diameter-of-binary-tree",
+    "pattern": "trees",
+    "order": 48
+  },
+  {
+    "slug": "balanced-binary-tree",
+    "pattern": "trees",
+    "order": 49
+  },
+  {
+    "slug": "same-tree",
+    "pattern": "trees",
+    "order": 50
+  },
+  {
+    "slug": "subtree-of-another-tree",
+    "pattern": "trees",
+    "order": 51
+  },
+  {
+    "slug": "lowest-common-ancestor-of-a-binary-search-tree",
+    "pattern": "trees",
+    "order": 52
+  },
+  {
+    "slug": "binary-tree-level-order-traversal",
+    "pattern": "trees",
+    "order": 53
+  },
+  {
+    "slug": "binary-tree-right-side-view",
+    "pattern": "trees",
+    "order": 54
+  },
+  {
+    "slug": "count-good-nodes-in-binary-tree",
+    "pattern": "trees",
+    "order": 55
+  },
+  {
+    "slug": "validate-binary-search-tree",
+    "pattern": "trees",
+    "order": 56
+  },
+  {
+    "slug": "kth-smallest-element-in-a-bst",
+    "pattern": "trees",
+    "order": 57
+  },
+  {
+    "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+    "pattern": "trees",
+    "order": 58
+  },
+  {
+    "slug": "binary-tree-maximum-path-sum",
+    "pattern": "trees",
+    "order": 59
+  },
+  {
+    "slug": "serialize-and-deserialize-binary-tree",
+    "pattern": "trees",
+    "order": 60
+  },
+  {
+    "slug": "implement-trie-prefix-tree",
+    "pattern": "tries",
+    "order": 61
+  },
+  {
+    "slug": "design-add-and-search-words-data-structure",
+    "pattern": "tries",
+    "order": 62
+  },
+  {
+    "slug": "word-search-ii",
+    "pattern": "tries",
+    "order": 63
+  },
+  {
+    "slug": "kth-largest-element-in-a-stream",
+    "pattern": "heap-priority-queue",
+    "order": 64
+  },
+  {
+    "slug": "last-stone-weight",
+    "pattern": "heap-priority-queue",
+    "order": 65
+  },
+  {
+    "slug": "k-closest-points-to-origin",
+    "pattern": "heap-priority-queue",
+    "order": 66
+  },
+  {
+    "slug": "kth-largest-element-in-an-array",
+    "pattern": "heap-priority-queue",
+    "order": 67
+  },
+  {
+    "slug": "task-scheduler",
+    "pattern": "heap-priority-queue",
+    "order": 68
+  },
+  {
+    "slug": "design-twitter",
+    "pattern": "heap-priority-queue",
+    "order": 69
+  },
+  {
+    "slug": "find-median-from-data-stream",
+    "pattern": "heap-priority-queue",
+    "order": 70
+  },
+  {
+    "slug": "subsets",
+    "pattern": "backtracking",
+    "order": 71
+  },
+  {
+    "slug": "combination-sum",
+    "pattern": "backtracking",
+    "order": 72
+  },
+  {
+    "slug": "permutations",
+    "pattern": "backtracking",
+    "order": 73
+  },
+  {
+    "slug": "subsets-ii",
+    "pattern": "backtracking",
+    "order": 74
+  },
+  {
+    "slug": "combination-sum-ii",
+    "pattern": "backtracking",
+    "order": 75
+  },
+  {
+    "slug": "word-search",
+    "pattern": "backtracking",
+    "order": 76
+  },
+  {
+    "slug": "palindrome-partitioning",
+    "pattern": "backtracking",
+    "order": 77
+  },
+  {
+    "slug": "letter-combinations-of-a-phone-number",
+    "pattern": "backtracking",
+    "order": 78
+  },
+  {
+    "slug": "n-queens",
+    "pattern": "backtracking",
+    "order": 79
+  },
+  {
+    "slug": "number-of-islands",
+    "pattern": "graphs",
+    "order": 80
+  },
+  {
+    "slug": "clone-graph",
+    "pattern": "graphs",
+    "order": 81
+  },
+  {
+    "slug": "max-area-of-island",
+    "pattern": "graphs",
+    "order": 82
+  },
+  {
+    "slug": "pacific-atlantic-water-flow",
+    "pattern": "graphs",
+    "order": 83
+  },
+  {
+    "slug": "surrounded-regions",
+    "pattern": "graphs",
+    "order": 84
+  },
+  {
+    "slug": "rotting-oranges",
+    "pattern": "graphs",
+    "order": 85
+  },
+  {
+    "slug": "walls-and-gates",
+    "pattern": "graphs",
+    "order": 86
+  },
+  {
+    "slug": "course-schedule",
+    "pattern": "graphs",
+    "order": 87
+  },
+  {
+    "slug": "course-schedule-ii",
+    "pattern": "graphs",
+    "order": 88
+  },
+  {
+    "slug": "redundant-connection",
+    "pattern": "graphs",
+    "order": 89
+  },
+  {
+    "slug": "number-of-connected-components-in-an-undirected-graph",
+    "pattern": "graphs",
+    "order": 90
+  },
+  {
+    "slug": "graph-valid-tree",
+    "pattern": "graphs",
+    "order": 91
+  },
+  {
+    "slug": "word-ladder",
+    "pattern": "graphs",
+    "order": 92
+  },
+  {
+    "slug": "reconstruct-itinerary",
+    "pattern": "advanced-graphs",
+    "order": 93
+  },
+  {
+    "slug": "min-cost-to-connect-all-points",
+    "pattern": "advanced-graphs",
+    "order": 94
+  },
+  {
+    "slug": "network-delay-time",
+    "pattern": "advanced-graphs",
+    "order": 95
+  },
+  {
+    "slug": "swim-in-rising-water",
+    "pattern": "advanced-graphs",
+    "order": 96
+  },
+  {
+    "slug": "alien-dictionary",
+    "pattern": "advanced-graphs",
+    "order": 97
+  },
+  {
+    "slug": "cheapest-flights-within-k-stops",
+    "pattern": "advanced-graphs",
+    "order": 98
+  },
+  {
+    "slug": "climbing-stairs",
+    "pattern": "dp-1d",
+    "order": 99
+  },
+  {
+    "slug": "min-cost-climbing-stairs",
+    "pattern": "dp-1d",
+    "order": 100
+  },
+  {
+    "slug": "house-robber",
+    "pattern": "dp-1d",
+    "order": 101
+  },
+  {
+    "slug": "house-robber-ii",
+    "pattern": "dp-1d",
+    "order": 102
+  },
+  {
+    "slug": "longest-palindromic-substring",
+    "pattern": "dp-1d",
+    "order": 103
+  },
+  {
+    "slug": "palindromic-substrings",
+    "pattern": "dp-1d",
+    "order": 104
+  },
+  {
+    "slug": "decode-ways",
+    "pattern": "dp-1d",
+    "order": 105
+  },
+  {
+    "slug": "coin-change",
+    "pattern": "dp-1d",
+    "order": 106
+  },
+  {
+    "slug": "maximum-product-subarray",
+    "pattern": "dp-1d",
+    "order": 107
+  },
+  {
+    "slug": "word-break",
+    "pattern": "dp-1d",
+    "order": 108
+  },
+  {
+    "slug": "longest-increasing-subsequence",
+    "pattern": "dp-1d",
+    "order": 109
+  },
+  {
+    "slug": "partition-equal-subset-sum",
+    "pattern": "dp-1d",
+    "order": 110
+  },
+  {
+    "slug": "unique-paths",
+    "pattern": "dp-2d",
+    "order": 111
+  },
+  {
+    "slug": "longest-common-subsequence",
+    "pattern": "dp-2d",
+    "order": 112
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock-with-cooldown",
+    "pattern": "dp-2d",
+    "order": 113
+  },
+  {
+    "slug": "coin-change-ii",
+    "pattern": "dp-2d",
+    "order": 114
+  },
+  {
+    "slug": "target-sum",
+    "pattern": "dp-2d",
+    "order": 115
+  },
+  {
+    "slug": "interleaving-string",
+    "pattern": "dp-2d",
+    "order": 116
+  },
+  {
+    "slug": "longest-increasing-path-in-a-matrix",
+    "pattern": "dp-2d",
+    "order": 117
+  },
+  {
+    "slug": "distinct-subsequences",
+    "pattern": "dp-2d",
+    "order": 118
+  },
+  {
+    "slug": "edit-distance",
+    "pattern": "dp-2d",
+    "order": 119
+  },
+  {
+    "slug": "burst-balloons",
+    "pattern": "dp-2d",
+    "order": 120
+  },
+  {
+    "slug": "regular-expression-matching",
+    "pattern": "dp-2d",
+    "order": 121
+  },
+  {
+    "slug": "maximum-subarray",
+    "pattern": "greedy",
+    "order": 122
+  },
+  {
+    "slug": "jump-game",
+    "pattern": "greedy",
+    "order": 123
+  },
+  {
+    "slug": "jump-game-ii",
+    "pattern": "greedy",
+    "order": 124
+  },
+  {
+    "slug": "gas-station",
+    "pattern": "greedy",
+    "order": 125
+  },
+  {
+    "slug": "hand-of-straights",
+    "pattern": "greedy",
+    "order": 126
+  },
+  {
+    "slug": "merge-triplets-to-form-target-triplet",
+    "pattern": "greedy",
+    "order": 127
+  },
+  {
+    "slug": "partition-labels",
+    "pattern": "greedy",
+    "order": 128
+  },
+  {
+    "slug": "valid-parenthesis-string",
+    "pattern": "greedy",
+    "order": 129
+  },
+  {
+    "slug": "insert-interval",
+    "pattern": "intervals",
+    "order": 130
+  },
+  {
+    "slug": "merge-intervals",
+    "pattern": "intervals",
+    "order": 131
+  },
+  {
+    "slug": "non-overlapping-intervals",
+    "pattern": "intervals",
+    "order": 132
+  },
+  {
+    "slug": "meeting-rooms",
+    "pattern": "intervals",
+    "order": 133
+  },
+  {
+    "slug": "meeting-rooms-ii",
+    "pattern": "intervals",
+    "order": 134
+  },
+  {
+    "slug": "minimum-interval-to-include-each-query",
+    "pattern": "intervals",
+    "order": 135
+  },
+  {
+    "slug": "rotate-image",
+    "pattern": "math-geometry",
+    "order": 136
+  },
+  {
+    "slug": "spiral-matrix",
+    "pattern": "math-geometry",
+    "order": 137
+  },
+  {
+    "slug": "set-matrix-zeroes",
+    "pattern": "math-geometry",
+    "order": 138
+  },
+  {
+    "slug": "happy-number",
+    "pattern": "math-geometry",
+    "order": 139
+  },
+  {
+    "slug": "plus-one",
+    "pattern": "math-geometry",
+    "order": 140
+  },
+  {
+    "slug": "powx-n",
+    "pattern": "math-geometry",
+    "order": 141
+  },
+  {
+    "slug": "multiply-strings",
+    "pattern": "math-geometry",
+    "order": 142
+  },
+  {
+    "slug": "detect-squares",
+    "pattern": "math-geometry",
+    "order": 143
+  },
+  {
+    "slug": "single-number",
+    "pattern": "bit-manipulation",
+    "order": 144
+  },
+  {
+    "slug": "number-of-1-bits",
+    "pattern": "bit-manipulation",
+    "order": 145
+  },
+  {
+    "slug": "counting-bits",
+    "pattern": "bit-manipulation",
+    "order": 146
+  },
+  {
+    "slug": "reverse-bits",
+    "pattern": "bit-manipulation",
+    "order": 147
+  },
+  {
+    "slug": "missing-number",
+    "pattern": "bit-manipulation",
+    "order": 148
+  },
+  {
+    "slug": "sum-of-two-integers",
+    "pattern": "bit-manipulation",
+    "order": 149
+  },
+  {
+    "slug": "reverse-integer",
+    "pattern": "bit-manipulation",
+    "order": 150
+  }
+]

@@ -41,6 +41,7 @@ export const problems = pgTable(
   (t) => [
     index("problems_pattern_diff_idx").on(t.patternSlug, t.difficulty),
     index("problems_tags_gin").using("gin", t.topicTags),
+    index("problems_title_trgm").using("gin", sql`${t.title} gin_trgm_ops`),
   ],
 );
 

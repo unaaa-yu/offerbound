@@ -1,0 +1,131 @@
+{
+  "_source": "LeetCode GraphQL question(titleSlug), read 2026-12-08. LeetCode wins where it disagrees with neetcode-site.json.",
+  "corrections": {
+    "construct-string-from-binary-tree": {
+      "difficulty": "Medium"
+    },
+    "paint-house": {
+      "isPremium": true
+    },
+    "maximum-alternating-subsequence-sum": {
+      "id": 1911
+    },
+    "add-binary": {
+      "difficulty": "Medium"
+    }
+  },
+  "extraProblems": [
+    {
+      "id": 229,
+      "slug": "majority-element-ii",
+      "title": "Majority Element II",
+      "difficulty": "Medium",
+      "isPremium": false
+    },
+    {
+      "id": 1095,
+      "slug": "find-in-mountain-array",
+      "title": "Find in Mountain Array",
+      "difficulty": "Hard",
+      "isPremium": false
+    },
+    {
+      "id": 232,
+      "slug": "implement-queue-using-stacks",
+      "title": "Implement Queue using Stacks",
+      "difficulty": "Easy",
+      "isPremium": false
+    },
+    {
+      "id": 1325,
+      "slug": "delete-leaves-with-a-given-value",
+      "title": "Delete Leaves With a Given Value",
+      "difficulty": "Medium",
+      "isPremium": false
+    },
+    {
+      "id": 1863,
+      "slug": "sum-of-all-subset-xor-totals",
+      "title": "Sum of All Subset XOR Totals",
+      "difficulty": "Easy",
+      "isPremium": false
+    },
+    {
+      "id": 140,
+      "slug": "word-break-ii",
+      "title": "Word Break II",
+      "difficulty": "Hard",
+      "isPremium": false
+    },
+    {
+      "id": 997,
+      "slug": "find-the-town-judge",
+      "title": "Find the Town Judge",
+      "difficulty": "Easy",
+      "isPremium": false
+    },
+    {
+      "id": 310,
+      "slug": "minimum-height-trees",
+      "title": "Minimum Height Trees",
+      "difficulty": "Medium",
+      "isPremium": false
+    },
+    {
+      "id": 2392,
+      "slug": "build-a-matrix-with-conditions",
+      "title": "Build a Matrix With Conditions",
+      "difficulty": "Hard",
+      "isPremium": false
+    },
+    {
+      "id": 2709,
+      "slug": "greatest-common-divisor-traversal",
+      "title": "Greatest Common Divisor Traversal",
+      "difficulty": "Hard",
+      "isPremium": false
+    },
+    {
+      "id": 860,
+      "slug": "lemonade-change",
+      "title": "Lemonade Change",
+      "difficulty": "Easy",
+      "isPremium": false
+    },
+    {
+      "id": 2402,
+      "slug": "meeting-rooms-iii",
+      "title": "Meeting Rooms III",
+      "difficulty": "Hard",
+      "isPremium": false
+    },
+    {
+      "id": 201,
+      "slug": "bitwise-and-of-numbers-range",
+      "title": "Bitwise AND of Numbers Range",
+      "difficulty": "Medium",
+      "isPremium": false
+    },
+    {
+      "id": 3133,
+      "slug": "minimum-array-end",
+      "title": "Minimum Array End",
+      "difficulty": "Medium",
+      "isPremium": false
+    },
+    {
+      "id": 2807,
+      "slug": "insert-greatest-common-divisors-in-linked-list",
+      "title": "Insert Greatest Common Divisors in Linked List",
+      "difficulty": "Medium",
+      "isPremium": false
+    },
+    {
+      "id": 867,
+      "slug": "transpose-matrix",
+      "title": "Transpose Matrix",
+      "difficulty": "Easy",
+      "isPremium": false
+    }
+  ]
+}
