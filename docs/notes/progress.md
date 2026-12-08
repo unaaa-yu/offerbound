@@ -1,10 +1,12 @@
 # Progress
 
-## Current milestone: M1 catalog and lists (done, PR open, waiting for merge)
+## Current milestone: M2 practice log (plan written, waiting for confirmation)
 
-M0 merged as PR #1 on 2026-12-08.
+M0 merged as PR #1 and M1 as PR #2 on 2026-12-08.
 
-## M1 catalog and lists
+Plan: [docs/plans/2026-12-08-m2-practice-log.md](../plans/2026-12-08-m2-practice-log.md)
+
+## M1 catalog and lists (merged)
 
 Plan: [docs/plans/2026-12-08-m1-catalog-lists.md](../plans/2026-12-08-m1-catalog-lists.md) (see "执行中的偏差" for deviations)
 
@@ -23,7 +25,7 @@ Plan: [docs/plans/2026-12-08-m1-catalog-lists.md](../plans/2026-12-08-m1-catalog
 - Positions use `COLLATE "C"` in SQL and `comparePositions` in JS.
 
 ### Next
-- After the M1 merge: M2 plan (daily plan / Today).
+- M2 practice log, then M3 daily hub (Today).
 - Optional: run `pnpm data:fetch` for the full LeetCode catalog, then `pnpm db:seed`.
 
 ## M0 foundation (merged)
