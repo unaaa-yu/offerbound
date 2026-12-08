@@ -11,5 +11,5 @@
 
 ## Making changes
 
-- Before changing code, explain the plan.
+- Before changing code, write out a plan.
 - If a change touches more than 3 files, wait for confirmation before making it.
