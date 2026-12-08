@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { Button } from "@/components/ui/button";
 import type { EstMinutes } from "@/server/db/schema/users";
 import type { LogRow } from "@/server/queries/logs";
+import type { ErrorTag } from "@/server/services/error-tags.service";
 
 import type { ProblemLite } from "./ProblemCombobox";
 import { QuickLogDialog } from "./QuickLogDialog";
@@ -26,10 +27,12 @@ export function useQuickLog(): Ctx {
 export function QuickLogProvider({
   today,
   estMinutes,
+  errorTags,
   children,
 }: {
   today: string;
   estMinutes: EstMinutes;
+  errorTags: ErrorTag[];
   children: React.ReactNode;
 }) {
   const [request, setRequest] = useState<QuickLogRequest | null>(null);
@@ -63,6 +66,7 @@ export function QuickLogProvider({
           request={request}
           today={today}
           estMinutes={estMinutes}
+          errorTags={errorTags}
           onClose={() => setRequest(null)}
         />
       )}

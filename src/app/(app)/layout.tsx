@@ -5,6 +5,7 @@ import { requireUser } from "@/server/auth/session";
 import { now } from "@/server/clock";
 import { db } from "@/server/db/client";
 import { todayIn } from "@/server/domain/dates";
+import { listErrorTags } from "@/server/services/error-tags.service";
 import { getEstMinutes } from "@/server/services/settings";
 
 function formatLongDate(date: string) {
@@ -20,10 +21,13 @@ function formatLongDate(date: string) {
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   const today = todayIn(user.timezone, await now());
-  const estMinutes = await getEstMinutes(db(), user.id);
+  const [estMinutes, errorTags] = await Promise.all([
+    getEstMinutes(db(), user.id),
+    listErrorTags(db(), user.id),
+  ]);
 
   return (
-    <QuickLogProvider today={today} estMinutes={estMinutes}>
+    <QuickLogProvider today={today} estMinutes={estMinutes} errorTags={errorTags}>
       <div className="flex min-h-full flex-1">
         <aside className="flex w-56 shrink-0 flex-col gap-6 border-r bg-muted/40 p-4">
           <div className="px-3 text-lg font-semibold tracking-tight">Offerbound</div>

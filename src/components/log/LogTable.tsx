@@ -134,6 +134,11 @@ export function LogTable({ initial, filters }: { initial: LogPage; filters: LogF
                         {ERROR_LABEL.get(t) ?? t}
                       </Badge>
                     ))}
+                    {r.customErrors.map((t) => (
+                      <Badge key={t.id} variant="outline">
+                        {t.label}
+                      </Badge>
+                    ))}
                   </div>
                 </td>
                 <td className="max-w-64 px-3 py-2 text-muted-foreground">
