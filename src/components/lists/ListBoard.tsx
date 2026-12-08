@@ -18,13 +18,15 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Trash2 } from "lucide-react";
+import { GripVertical, NotebookPen, Trash2 } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 
+import { useQuickLog } from "@/components/log/QuickLogProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/select";
 import { run } from "@/lib/client-action";
+import { DIFFICULTY_CLASS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   removeListItemAction,
@@ -43,11 +45,6 @@ const STATUS_LABELS: Record<ProblemStatus, string> = {
   solved: "Solved",
   mastered: "Mastered",
 };
-const DIFFICULTY_CLASS = {
-  Easy: "text-emerald-700 dark:text-emerald-400",
-  Medium: "text-amber-700 dark:text-amber-400",
-  Hard: "text-rose-700 dark:text-rose-400",
-} as const;
 
 type View = "grouped" | "flat";
 
@@ -294,6 +291,7 @@ function Row({
   onStatus: (s: ProblemStatus) => void;
   onRemove: () => void;
 }) {
+  const quickLog = useQuickLog();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
     disabled: dragDisabled,
@@ -346,6 +344,26 @@ function Row({
           </option>
         ))}
       </NativeSelect>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-8"
+        aria-label={`Log practice for ${item.title}`}
+        onClick={() =>
+          quickLog.open({
+            mode: "create",
+            listId: item.listId,
+            problem: {
+              id: item.problemId,
+              title: item.title,
+              difficulty: item.difficulty,
+              patternSlug: item.patternSlug,
+            },
+          })
+        }
+      >
+        <NotebookPen className="size-4" />
+      </Button>
       <Button
         variant="ghost"
         size="icon"

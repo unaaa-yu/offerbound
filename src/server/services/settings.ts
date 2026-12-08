@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { AppError } from "@/lib/result";
 import type { Conn } from "@/server/db/client";
 import { profiles } from "@/server/db/schema";
+import type { EstMinutes } from "@/server/db/schema/users";
 import { UNIFORM_WEIGHTS, type Weights } from "@/server/domain/quota";
 
 export type PlanSettings = {
@@ -32,4 +33,13 @@ export async function getPlanSettings(db: Conn, userId: string): Promise<PlanSet
 
 export function weightsFor(mode: PlanSettings["weightMode"], settings: PlanSettings): Weights {
   return mode === "uniform" ? UNIFORM_WEIGHTS : settings.difficultyWeights;
+}
+
+export async function getEstMinutes(db: Conn, userId: string): Promise<EstMinutes> {
+  const [p] = await db
+    .select({ estMinutes: profiles.estMinutes })
+    .from(profiles)
+    .where(eq(profiles.id, userId));
+  if (!p) throw new AppError("NOT_FOUND", "Profile not found.");
+  return p.estMinutes;
 }
