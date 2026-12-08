@@ -1,6 +1,10 @@
 # Progress
 
-## Current milestone: M0 foundation (done, PR open)
+## Current milestone: M1 catalog and lists (plan written, waiting for confirmation)
+
+M0 merged as PR #1 on 2026-12-08.
+
+## M0 foundation (merged)
 
 Plan: [docs/plans/2026-12-08-m0-foundation.md](../plans/2026-12-08-m0-foundation.md)
 
