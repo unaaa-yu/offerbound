@@ -104,15 +104,13 @@ describe("schema constraints", () => {
       "task_ref_ck",
     );
     await expectPgError(
-      db
-        .insert(taskItems)
-        .values({
-          ...baseTask,
-          dailyPlanId: plan.id,
-          kind: "paper",
-          problemId: 217,
-          dedupeKey: "paper:x",
-        }),
+      db.insert(taskItems).values({
+        ...baseTask,
+        dailyPlanId: plan.id,
+        kind: "paper",
+        problemId: 217,
+        dedupeKey: "paper:x",
+      }),
       "23514",
       "task_ref_ck",
     );

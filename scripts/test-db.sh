@@ -13,7 +13,7 @@ if command -v pg_ctlcluster >/dev/null; then
   fi
   run_psql() { su postgres -c "psql -v ON_ERROR_STOP=1 -qAt $*"; }
   run_psql "-c \"ALTER USER postgres PASSWORD '${PG_PASSWORD}'\""
-  for db in offerbound_dev offerbound_test; do
+  for db in offerbound_dev offerbound_test offerbound_e2e; do
     if [ "$(run_psql "-c \"SELECT 1 FROM pg_database WHERE datname = '${db}'\"")" != "1" ]; then
       run_psql "-c \"CREATE DATABASE ${db}\""
     fi
@@ -21,10 +21,11 @@ if command -v pg_ctlcluster >/dev/null; then
 fi
 
 cd "$(dirname "$0")/.."
-for db in offerbound_dev offerbound_test; do
+for db in offerbound_dev offerbound_test offerbound_e2e; do
   DIRECT_URL= DATABASE_URL="${BASE_URL}/${db}" pnpm exec drizzle-kit migrate
 done
 
 echo
 echo "DATABASE_URL=${BASE_URL}/offerbound_dev"
 echo "TEST_DATABASE_URL=${BASE_URL}/offerbound_test"
+echo "E2E_DATABASE_URL=${BASE_URL}/offerbound_e2e"

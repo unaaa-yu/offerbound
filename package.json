@@ -7,12 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:unit": "vitest run --project unit",
     "test:unit:tz": "for tz in UTC America/Los_Angeles Asia/Shanghai Pacific/Auckland; do TZ=$tz vitest run --project unit tests/unit/dates.test.ts || exit 1; done",
-    "test:int": "vitest run --project integration"
+    "test:int": "vitest run --project integration",
+    "test:e2e": "next build && playwright test"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.20",
