@@ -1,0 +1,48 @@
+import { Nav } from "@/components/shell/nav";
+import { Button } from "@/components/ui/button";
+import { requireUser } from "@/server/auth/session";
+import { now } from "@/server/clock";
+import { todayIn } from "@/server/domain/dates";
+
+function formatLongDate(date: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+export default async function AppLayout({ children }: LayoutProps<"/">) {
+  const user = await requireUser();
+  const today = todayIn(user.timezone, await now());
+
+  return (
+    <div className="flex min-h-full flex-1">
+      <aside className="flex w-56 shrink-0 flex-col gap-6 border-r bg-muted/40 p-4">
+        <div className="px-3 text-lg font-semibold tracking-tight">Offerbound</div>
+        <Nav />
+        <div className="mt-auto flex flex-col gap-2 px-3">
+          <span className="truncate text-xs text-muted-foreground" title={user.email}>
+            {user.email}
+          </span>
+          <form action="/auth/sign-out" method="post">
+            <Button type="submit" variant="outline" size="sm" className="w-full">
+              Sign out
+            </Button>
+          </form>
+        </div>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 items-center justify-between border-b px-6">
+          <time dateTime={today} data-testid="header-date" className="text-sm font-medium">
+            {formatLongDate(today)}
+          </time>
+          <span className="text-xs text-muted-foreground">{user.timezone}</span>
+        </header>
+        <main className="flex-1 p-6">{children}</main>
+      </div>
+    </div>
+  );
+}
