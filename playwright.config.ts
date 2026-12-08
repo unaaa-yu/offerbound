@@ -19,6 +19,7 @@ const common = {
 // Run `pnpm build` first; pnpm test:e2e does that.
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: false,
   workers: 1,
   forbidOnly: !!process.env.CI,

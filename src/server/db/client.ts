@@ -19,3 +19,7 @@ export function db(): Db {
   globalForDb.db ??= createDb(env().DATABASE_URL);
   return globalForDb.db;
 }
+
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+/** Either the pool or an open transaction. */
+export type Conn = Db | Tx;

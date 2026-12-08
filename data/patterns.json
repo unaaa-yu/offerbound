@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "arrays-hashing",
+    "name": "Arrays & Hashing",
+    "sortOrder": 1
+  },
+  {
+    "slug": "two-pointers",
+    "name": "Two Pointers",
+    "sortOrder": 2
+  },
+  {
+    "slug": "sliding-window",
+    "name": "Sliding Window",
+    "sortOrder": 3
+  },
+  {
+    "slug": "stack",
+    "name": "Stack",
+    "sortOrder": 4
+  },
+  {
+    "slug": "binary-search",
+    "name": "Binary Search",
+    "sortOrder": 5
+  },
+  {
+    "slug": "linked-list",
+    "name": "Linked List",
+    "sortOrder": 6
+  },
+  {
+    "slug": "trees",
+    "name": "Trees",
+    "sortOrder": 7
+  },
+  {
+    "slug": "tries",
+    "name": "Tries",
+    "sortOrder": 8
+  },
+  {
+    "slug": "heap-priority-queue",
+    "name": "Heap / Priority Queue",
+    "sortOrder": 9
+  },
+  {
+    "slug": "backtracking",
+    "name": "Backtracking",
+    "sortOrder": 10
+  },
+  {
+    "slug": "graphs",
+    "name": "Graphs",
+    "sortOrder": 11
+  },
+  {
+    "slug": "advanced-graphs",
+    "name": "Advanced Graphs",
+    "sortOrder": 12
+  },
+  {
+    "slug": "dp-1d",
+    "name": "1-D Dynamic Programming",
+    "sortOrder": 13
+  },
+  {
+    "slug": "dp-2d",
+    "name": "2-D Dynamic Programming",
+    "sortOrder": 14
+  },
+  {
+    "slug": "greedy",
+    "name": "Greedy",
+    "sortOrder": 15
+  },
+  {
+    "slug": "intervals",
+    "name": "Intervals",
+    "sortOrder": 16
+  },
+  {
+    "slug": "math-geometry",
+    "name": "Math & Geometry",
+    "sortOrder": 17
+  },
+  {
+    "slug": "bit-manipulation",
+    "name": "Bit Manipulation",
+    "sortOrder": 18
+  }
+]
