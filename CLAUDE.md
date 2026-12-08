@@ -13,3 +13,8 @@
 
 - Before changing code, write a plan document in `docs/plans/`.
 - If a change touches more than 3 files, wait for confirmation before making it.
+
+## Design documents
+
+- Latest design plan: [docs/design/2026-12-08-initial.md](docs/design/2026-12-08-initial.md) (v0.1). Where it differs from the full architecture in [docs/design/2026-12-08-initial-architecture.md](docs/design/2026-12-08-initial-architecture.md), the v0.1 plan wins.
+- Requirements: [docs/requirements/2026-12-08-initial.md](docs/requirements/2026-12-08-initial.md).
