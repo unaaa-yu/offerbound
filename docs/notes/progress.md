@@ -1,8 +1,30 @@
 # Progress
 
-## Current milestone: M1 catalog and lists (plan written, waiting for confirmation)
+## Current milestone: M1 catalog and lists (done, PR open, waiting for merge)
 
 M0 merged as PR #1 on 2026-12-08.
+
+## M1 catalog and lists
+
+Plan: [docs/plans/2026-12-08-m1-catalog-lists.md](../plans/2026-12-08-m1-catalog-lists.md) (see "执行中的偏差" for deviations)
+
+### Done
+- Data: 436 problems (420 from NeetCode site data, 16 NC250 extras from LeetCode), 18 patterns, NC150 (28/101/21) and NC250 (59/156/35) presets. Four LeetCode corrections in `data/raw/leetcode-overrides.json`.
+- `scripts/build-neetcode.ts`, `scripts/fetch-leetcode.ts` (not run yet), idempotent `scripts/seed.ts` (`pnpm db:seed`), migration `0001_title_trgm`.
+- Domain: `quota.ts` (design §5.2, golden 4.51 pts/day for NC150 on 2026-12-08 → 2027-02-28), `ordering.ts` (fractional keys, compare by code unit).
+- Service, queries and server actions for lists: create from preset or empty, rename, deadline, active, priority, archive, delete, add by search, remove, reorder within and across pattern groups, status.
+- UI: `/lists`, `/lists/new`, `/lists/[id]` with quota summary, filters, grouped and flat views, dnd-kit drag, search dialog.
+- Tests: unit (quota, ordering, placement, data invariants), integration (seed, list service), e2e (golden quota, deadline change, drag in flat order, drag across groups, status, search add).
+
+### Decisions and deviations
+- Preset lists skip premium problems when `hidePremium` is on (the default), so NC150 becomes 143 items.
+- Native `<select>` instead of shadcn `command`/`popover`; no `cmdk` dependency.
+- Drag is disabled while a status or difficulty filter is active, so a drop never lands between hidden items.
+- Positions use `COLLATE "C"` in SQL and `comparePositions` in JS.
+
+### Next
+- After the M1 merge: M2 plan (daily plan / Today).
+- Optional: run `pnpm data:fetch` for the full LeetCode catalog, then `pnpm db:seed`.
 
 ## M0 foundation (merged)
 
@@ -25,5 +47,3 @@ Plan: [docs/plans/2026-12-08-m0-foundation.md](../plans/2026-12-08-m0-foundation
 - `profiles.email` is unique.
 - Supabase mode is covered only by the login page render and unit tests; the real OAuth round trip is checked at task 33 once the Supabase project exists.
 
-### Next
-- M1 plan (problem catalog and lists). Open question for the user: where NeetCode 250 membership comes from.

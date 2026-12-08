@@ -68,9 +68,14 @@
   - 没有 list 时显示「Start with NeetCode 150」。
 - 浏览器截图：list 列表页、详情页（含配额摘要）、拖拽前后，贴在 PR 里。
 
-## 待你决定
+## 执行中的偏差
 
-**NeetCode 250 的题单从哪里来**：当前环境访问不了 neetcode.io，题目元数据文件里也没有 NC250 的标记。决策卡片里有几个选项。在你决定之前，M1 照常做 NC150，NC250 的入口先显示为「数据待导入」。数据一到，只需补一个 JSON 文件，再跑一次 seed。
+- **NeetCode 250 已包含**：你选了用你电脑上的浏览器读取。从 neetcode.io 取到 250 题，存为 `data/raw/neetcode250.txt`；不在 NeetCode 站点数据里的 16 题，从 LeetCode GraphQL 补齐 id 和难度。不再有「数据待导入」的入口。
+- **LeetCode 修正 4 处**：把站点数据里的 420 题逐一和 LeetCode 核对，修正写在 `data/raw/leetcode-overrides.json`：construct-string-from-binary-tree 改为 Medium，paint-house 标为会员题，maximum-alternating-subsequence-sum 的 id 改为 1911，add-binary 改为 Medium（以 LeetCode 为准）。因此我们的 NC250 难度分布是 59/156/35，neetcode.io 页面显示 60/155/35；NC150 仍是 28/101/21。
+- **会员题**：用 preset 建 list 时，`hidePremium`（默认开）会跳过会员题，NC150 建出来是 143 题。黄金用例和 e2e 在 `hidePremium=false` 下跑，得到 150 题、4.51 pts/day。
+- **组件**：筛选和搜索用原生 `<select>` 和输入框就够了，没有写 `command`、`popover`，也没有加 `cmdk`。实际新增的依赖：`@radix-ui/react-dialog`、`@radix-ui/react-dropdown-menu`、`@radix-ui/react-switch`、`sonner`、`@dnd-kit/core`、`@dnd-kit/sortable`、`@dnd-kit/utilities`、`fractional-indexing`。
+- **新增迁移** `drizzle/0001_title_trgm.sql`：`pg_trgm` 扩展和题目标题的 GIN 索引。
+- **全量 LeetCode 快照**：`scripts/fetch-leetcode.ts` 写好了，查询已在浏览器里验证（共 4138 题），但还没有跑。没有快照时，搜题只覆盖 436 题。
 
 ## 风险
 

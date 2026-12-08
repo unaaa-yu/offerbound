@@ -18,6 +18,7 @@ Needs Node 22, pnpm 10 and Postgres 16.
 pnpm install
 ./scripts/test-db.sh            # starts local Postgres 16, creates dev/test/e2e databases, runs migrations
 cp .env.example .env.local      # then set ALLOWED_EMAILS and DEV_AUTH_SECRET (openssl rand -hex 32)
+pnpm db:seed                    # loads the problem catalog and NeetCode presets into DATABASE_URL
 pnpm dev                        # http://localhost:3000, sign in with an allowlisted email
 ```
 
@@ -51,4 +52,5 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request with a P
 ## Database
 
 - Schema: `src/server/db/schema/*`. After changing it, run `pnpm exec drizzle-kit generate --name <change>` and commit the new file in `drizzle/`.
+- Catalog data lives in `data/`. `pnpm data:build` rebuilds the NeetCode files from `data/raw/`; `pnpm data:fetch` downloads the full LeetCode catalog to `data/problems.snapshot.json` (optional; the seed uses it when present). `pnpm db:seed` is idempotent.
 - On Supabase, run the migrations with `DIRECT_URL` (port 5432), then `supabase/policies.sql` once. It adds the `profiles → auth.users` foreign key and row-level security.
