@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 
 import { env } from "@/env";
 import { isE2E } from "@/server/auth/mode";
+import { todayIn, type LocalDate } from "@/server/domain/dates";
 
 export const TEST_NOW_KEY = "x-test-now";
 
@@ -17,4 +18,8 @@ export async function now(): Promise<Date> {
   const override =
     (await headers()).get(TEST_NOW_KEY) ?? (await cookies()).get(TEST_NOW_KEY)?.value;
   return resolveNow(true, override, real);
+}
+
+export async function todayFor(timezone: string): Promise<LocalDate> {
+  return todayIn(timezone, await now());
 }
