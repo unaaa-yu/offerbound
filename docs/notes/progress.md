@@ -1,10 +1,24 @@
 # Progress
 
-## Current milestone: M1 catalog and lists (done, PR open, waiting for merge)
+## Current milestone: M2 practice log (done, PR open, waiting for merge)
 
-M0 merged as PR #1 on 2026-12-08.
+M0 merged as PR #1 and M1 as PR #2 on 2026-12-08.
 
-## M1 catalog and lists
+Plan: [docs/plans/2026-12-08-m2-practice-log.md](../plans/2026-12-08-m2-practice-log.md)
+
+## M2 practice log
+
+### Done
+- `domain/status.ts`: `deriveStatus` (only up, manual override wins, never derives mastered) and `recomputeProgress`, with property tests.
+- `practice.service.ts`: `logPractice`, `updateLog`, `deleteLog`; each rebuilds `user_problems` from the remaining logs, keeping a manual status. `queries/logs.ts`: `listLogs` with filters and keyset paging.
+- QuickLog dialog with a global `L` shortcut and a header button; ARIA combobox for problems; 1–4 picks the outcome, Enter submits. List rows have a Log button that prefills the problem.
+- `/log` page: URL filters (dates, pattern, outcome, error type), table, edit (QuickLog in edit mode), delete with confirmation, Load more.
+- Tests: unit (status), integration (8 practice tests), e2e (keyboard-only log, shortcut quiet while typing, list-row log, edit, filter, delete restores status).
+
+### Decisions and deviations
+- See "执行中的偏差" in the M2 plan.
+
+## M1 catalog and lists (merged)
 
 Plan: [docs/plans/2026-12-08-m1-catalog-lists.md](../plans/2026-12-08-m1-catalog-lists.md) (see "执行中的偏差" for deviations)
 
@@ -23,7 +37,7 @@ Plan: [docs/plans/2026-12-08-m1-catalog-lists.md](../plans/2026-12-08-m1-catalog
 - Positions use `COLLATE "C"` in SQL and `comparePositions` in JS.
 
 ### Next
-- After the M1 merge: M2 plan (daily plan / Today).
+- After the M2 merge: M3 plan (daily hub / Today).
 - Optional: run `pnpm data:fetch` for the full LeetCode catalog, then `pnpm db:seed`.
 
 ## M0 foundation (merged)

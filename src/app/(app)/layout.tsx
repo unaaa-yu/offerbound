@@ -1,8 +1,11 @@
+import { QuickLogButton, QuickLogProvider } from "@/components/log/QuickLogProvider";
 import { Nav } from "@/components/shell/nav";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/server/auth/session";
 import { now } from "@/server/clock";
+import { db } from "@/server/db/client";
 import { todayIn } from "@/server/domain/dates";
+import { getEstMinutes } from "@/server/services/settings";
 
 function formatLongDate(date: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -17,32 +20,38 @@ function formatLongDate(date: string) {
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   const today = todayIn(user.timezone, await now());
+  const estMinutes = await getEstMinutes(db(), user.id);
 
   return (
-    <div className="flex min-h-full flex-1">
-      <aside className="flex w-56 shrink-0 flex-col gap-6 border-r bg-muted/40 p-4">
-        <div className="px-3 text-lg font-semibold tracking-tight">Offerbound</div>
-        <Nav />
-        <div className="mt-auto flex flex-col gap-2 px-3">
-          <span className="truncate text-xs text-muted-foreground" title={user.email}>
-            {user.email}
-          </span>
-          <form action="/auth/sign-out" method="post">
-            <Button type="submit" variant="outline" size="sm" className="w-full">
-              Sign out
-            </Button>
-          </form>
+    <QuickLogProvider today={today} estMinutes={estMinutes}>
+      <div className="flex min-h-full flex-1">
+        <aside className="flex w-56 shrink-0 flex-col gap-6 border-r bg-muted/40 p-4">
+          <div className="px-3 text-lg font-semibold tracking-tight">Offerbound</div>
+          <Nav />
+          <div className="mt-auto flex flex-col gap-2 px-3">
+            <span className="truncate text-xs text-muted-foreground" title={user.email}>
+              {user.email}
+            </span>
+            <form action="/auth/sign-out" method="post">
+              <Button type="submit" variant="outline" size="sm" className="w-full">
+                Sign out
+              </Button>
+            </form>
+          </div>
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-14 items-center justify-between border-b px-6">
+            <time dateTime={today} data-testid="header-date" className="text-sm font-medium">
+              {formatLongDate(today)}
+            </time>
+            <div className="flex items-center gap-4">
+              <span className="text-xs text-muted-foreground">{user.timezone}</span>
+              <QuickLogButton />
+            </div>
+          </header>
+          <main className="flex-1 p-6">{children}</main>
         </div>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b px-6">
-          <time dateTime={today} data-testid="header-date" className="text-sm font-medium">
-            {formatLongDate(today)}
-          </time>
-          <span className="text-xs text-muted-foreground">{user.timezone}</span>
-        </header>
-        <main className="flex-1 p-6">{children}</main>
       </div>
-    </div>
+    </QuickLogProvider>
   );
 }

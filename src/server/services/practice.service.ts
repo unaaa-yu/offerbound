@@ -1,0 +1,183 @@
+import { and, eq, inArray } from "drizzle-orm";
+
+import { AppError } from "@/lib/result";
+import type { Conn, Db } from "@/server/db/client";
+import { practiceLogs, practiceLogTags, problems, userProblems } from "@/server/db/schema";
+import type { LocalDate } from "@/server/domain/dates";
+import { recomputeProgress, type Outcome } from "@/server/domain/status";
+
+import { getOwnedList } from "./list.service";
+
+export type ErrorType =
+  "no_idea" | "edge_cases" | "complexity" | "implementation_bug" | "unclear_dp_state";
+
+export type LogSource = "quick" | "daily_task" | "review" | "manual" | "sync";
+
+export type LogInput = {
+  problemId: number;
+  practicedOn?: LocalDate;
+  durationMin?: number | null;
+  outcome: Outcome;
+  attempts?: number;
+  patternTags?: string[];
+  errorTypes?: ErrorType[];
+  notes?: string | null;
+  source: LogSource;
+  listId?: string | null;
+  taskItemId?: string | null;
+};
+
+export type LogPatch = Partial<
+  Pick<
+    LogInput,
+    "practicedOn" | "durationMin" | "outcome" | "attempts" | "patternTags" | "errorTypes" | "notes"
+  >
+> & { logId: string };
+
+type UserProblemRow = typeof userProblems.$inferSelect;
+
+function assertNotFuture(day: LocalDate | undefined, today: LocalDate) {
+  if (day && day > today) throw new AppError("CONFLICT", "A practice date can't be in the future.");
+}
+
+async function writeTags(tx: Conn, logId: string, patternTags: string[], errorTypes: ErrorType[]) {
+  await tx.delete(practiceLogTags).where(eq(practiceLogTags.logId, logId));
+  const rows = [
+    ...[...new Set(patternTags)].map((patternSlug) => ({
+      logId,
+      layer: "pattern" as const,
+      patternSlug,
+    })),
+    ...[...new Set(errorTypes)].map((errorType) => ({ logId, layer: "error" as const, errorType })),
+  ];
+  if (rows.length) await tx.insert(practiceLogTags).values(rows);
+}
+
+/** Rebuilds a problem's progress from its logs; a status set by hand is kept. */
+async function syncProgress(tx: Conn, userId: string, problemId: number): Promise<UserProblemRow> {
+  const logs = await tx
+    .select({ practicedOn: practiceLogs.practicedOn, outcome: practiceLogs.outcome })
+    .from(practiceLogs)
+    .where(and(eq(practiceLogs.userId, userId), eq(practiceLogs.problemId, problemId)));
+  const progress = recomputeProgress(
+    logs.map((l) => ({ practicedOn: l.practicedOn as LocalDate, outcome: l.outcome })),
+  );
+  await tx.insert(userProblems).values({ userId, problemId }).onConflictDoNothing();
+  const [existing] = await tx
+    .select()
+    .from(userProblems)
+    .where(and(eq(userProblems.userId, userId), eq(userProblems.problemId, problemId)))
+    .for("update");
+  const set = existing.statusOverridden
+    ? {
+        attemptsCount: progress.attemptsCount,
+        lastAttemptOn: progress.lastAttemptOn,
+        firstSolvedOn: existing.firstSolvedOn ?? progress.firstSolvedOn,
+      }
+    : progress;
+  const [row] = await tx
+    .update(userProblems)
+    .set(set)
+    .where(and(eq(userProblems.userId, userId), eq(userProblems.problemId, problemId)))
+    .returning();
+  return row;
+}
+
+async function getOwnedLog(db: Conn, userId: string, logId: string) {
+  const [log] = await db
+    .select()
+    .from(practiceLogs)
+    .where(and(eq(practiceLogs.id, logId), eq(practiceLogs.userId, userId)));
+  if (!log) throw new AppError("NOT_FOUND", "Log not found.");
+  return log;
+}
+
+export async function logPractice(db: Db, userId: string, input: LogInput, today: LocalDate) {
+  assertNotFuture(input.practicedOn, today);
+  const [problem] = await db
+    .select({ id: problems.id, patternSlug: problems.patternSlug })
+    .from(problems)
+    .where(eq(problems.id, input.problemId));
+  if (!problem) throw new AppError("NOT_FOUND", "Problem not found.");
+  if (input.listId) await getOwnedList(db, userId, input.listId);
+
+  return db.transaction(async (tx) => {
+    const [log] = await tx
+      .insert(practiceLogs)
+      .values({
+        userId,
+        problemId: problem.id,
+        practicedOn: input.practicedOn ?? today,
+        durationMin: input.durationMin ?? null,
+        outcome: input.outcome,
+        attempts: input.attempts ?? 1,
+        notes: input.notes?.trim() || null,
+        source: input.source,
+        listId: input.listId ?? null,
+        taskItemId: input.taskItemId ?? null,
+      })
+      .returning();
+    const patternTags = input.patternTags ?? (problem.patternSlug ? [problem.patternSlug] : []);
+    await writeTags(tx, log.id, patternTags, input.errorTypes ?? []);
+    const userProblem = await syncProgress(tx, userId, problem.id);
+    // Review scheduling (SM-2) hooks in here from v0.2.
+    return { log, userProblem };
+  });
+}
+
+export async function updateLog(db: Db, userId: string, input: LogPatch, today: LocalDate) {
+  assertNotFuture(input.practicedOn, today);
+  return db.transaction(async (tx) => {
+    const current = await getOwnedLog(tx, userId, input.logId);
+    const patch = {
+      practicedOn: input.practicedOn,
+      durationMin: input.durationMin,
+      outcome: input.outcome,
+      attempts: input.attempts,
+      notes: input.notes === undefined ? undefined : input.notes?.trim() || null,
+    };
+    const set = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
+    const [log] = Object.keys(set).length
+      ? await tx.update(practiceLogs).set(set).where(eq(practiceLogs.id, current.id)).returning()
+      : [current];
+    if (input.patternTags || input.errorTypes) {
+      const tags = await tx
+        .select()
+        .from(practiceLogTags)
+        .where(eq(practiceLogTags.logId, current.id));
+      await writeTags(
+        tx,
+        current.id,
+        input.patternTags ?? tags.flatMap((t) => (t.patternSlug ? [t.patternSlug] : [])),
+        input.errorTypes ?? tags.flatMap((t) => (t.errorType ? [t.errorType] : [])),
+      );
+    }
+    const userProblem = await syncProgress(tx, userId, current.problemId);
+    return { log, userProblem };
+  });
+}
+
+export async function deleteLog(db: Db, userId: string, input: { logId: string }) {
+  return db.transaction(async (tx) => {
+    const log = await getOwnedLog(tx, userId, input.logId);
+    await tx.delete(practiceLogs).where(eq(practiceLogs.id, log.id));
+    const userProblem = await syncProgress(tx, userId, log.problemId);
+    return { userProblem };
+  });
+}
+
+export async function tagsForLogs(db: Conn, logIds: string[]) {
+  const byLog = new Map<string, { patternTags: string[]; errorTypes: ErrorType[] }>();
+  for (const id of logIds) byLog.set(id, { patternTags: [], errorTypes: [] });
+  if (!logIds.length) return byLog;
+  const rows = await db
+    .select()
+    .from(practiceLogTags)
+    .where(inArray(practiceLogTags.logId, logIds));
+  for (const t of rows) {
+    const entry = byLog.get(t.logId)!;
+    if (t.patternSlug) entry.patternTags.push(t.patternSlug);
+    if (t.errorType) entry.errorTypes.push(t.errorType);
+  }
+  return byLog;
+}

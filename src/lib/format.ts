@@ -15,3 +15,9 @@ export function formatRate(rate: number): string {
 }
 
 export const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+export const DIFFICULTY_CLASS = {
+  Easy: "text-emerald-700 dark:text-emerald-400",
+  Medium: "text-amber-700 dark:text-amber-400",
+  Hard: "text-rose-700 dark:text-rose-400",
+} as const;

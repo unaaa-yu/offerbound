@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/today", label: "Today" },
   { href: "/lists", label: "Lists" },
+  { href: "/log", label: "Log" },
 ] as const;
 
 export function Nav() {
