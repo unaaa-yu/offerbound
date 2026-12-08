@@ -75,6 +75,39 @@ test("drag reorder survives a reload", async ({ page }) => {
   await expect.poll(() => rowIds(page)).toEqual(expected);
 });
 
+test("dragging into another pattern group moves the item there", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await signIn(page);
+  await createNc150(page);
+  const groupIds = (slug: string) =>
+    page
+      .getByTestId(`group-${slug}`)
+      .getByTestId("list-item")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-problem-id")));
+  const source = await groupIds("two-pointers");
+  const dest = await groupIds("arrays-hashing");
+
+  const handle = page
+    .getByTestId("group-two-pointers")
+    .getByRole("button", { name: /^Drag / })
+    .first();
+  const target = page.getByTestId("group-arrays-hashing").getByTestId("list-item").nth(1);
+  const from = (await handle.boundingBox())!;
+  const to = (await target.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 5, from.y - 5, { steps: 5 });
+  await page.mouse.move(to.x + 20, to.y + 4, { steps: 20 });
+  await page.mouse.up();
+
+  const expectedDest = [dest[0], source[0], ...dest.slice(1)];
+  await expect.poll(() => groupIds("arrays-hashing")).toEqual(expectedDest);
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await expect.poll(() => groupIds("arrays-hashing")).toEqual(expectedDest);
+  await expect.poll(() => groupIds("two-pointers")).toEqual(source.slice(1));
+});
+
 test("status changes persist and count toward progress", async ({ page }) => {
   await signIn(page);
   await createNc150(page);
