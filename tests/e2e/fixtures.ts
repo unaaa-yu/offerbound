@@ -3,15 +3,27 @@ import postgres from "postgres";
 
 export const E2E_EMAIL = "e2e@example.com";
 
+export const E2E_DATABASE_URL =
+  process.env.E2E_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/offerbound_e2e";
+const CATALOG = ["patterns", "problems", "preset_lists", "preset_list_items"];
+
+/** Empties every user table; the catalog seeded in global-setup stays. */
 export async function resetDb() {
-  const url =
-    process.env.E2E_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/offerbound_e2e";
-  const sql = postgres(url, { max: 1, onnotice: () => {} });
+  const sql = postgres(E2E_DATABASE_URL, { max: 1, onnotice: () => {} });
   try {
     const rows = await sql<{ tablename: string }[]>`
-      SELECT tablename FROM pg_tables WHERE schemaname = 'public'`;
+      SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> ALL(${CATALOG})`;
     const tables = rows.map((r) => `"public"."${r.tablename}"`).join(", ");
     if (tables) await sql.unsafe(`TRUNCATE ${tables} RESTART IDENTITY CASCADE`);
+  } finally {
+    await sql.end();
+  }
+}
+
+export async function updateProfile(email: string, set: { hide_premium?: boolean }) {
+  const sql = postgres(E2E_DATABASE_URL, { max: 1, onnotice: () => {} });
+  try {
+    await sql`UPDATE profiles SET ${sql(set)} WHERE email = ${email}`;
   } finally {
     await sql.end();
   }

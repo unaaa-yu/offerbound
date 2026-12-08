@@ -5,7 +5,10 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-const NAV = [{ href: "/today", label: "Today" }] as const;
+const NAV = [
+  { href: "/today", label: "Today" },
+  { href: "/lists", label: "Lists" },
+] as const;
 
 export function Nav() {
   const pathname = usePathname();

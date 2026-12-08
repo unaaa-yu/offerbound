@@ -133,6 +133,8 @@ export async function getListsOverview(db: Conn, userId: string, today: LocalDat
   );
 }
 
+export type ListDetail = Awaited<ReturnType<typeof getListDetail>>;
+
 export async function getListDetail(db: Conn, userId: string, listId: string, today: LocalDate) {
   const settings = await getPlanSettings(db, userId);
   const list = await getOwnedList(db, userId, listId);
@@ -146,6 +148,7 @@ export async function getListDetail(db: Conn, userId: string, listId: string, to
     items,
     groups,
     patterns: allPatterns,
+    restWeekdays: settings.restWeekdays,
   };
 }
 

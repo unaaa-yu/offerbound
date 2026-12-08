@@ -4,7 +4,6 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { sql } from "drizzle-orm";
 
@@ -36,7 +35,8 @@ export type CatalogData = {
   presets: { key: string; name: string; items: PresetItem[] }[];
 };
 
-const root = join(import.meta.dirname, "..");
+// Run from the repository root (pnpm scripts, Vitest and Playwright all do).
+const root = process.cwd();
 const readJson = <T>(p: string): T => JSON.parse(readFileSync(join(root, p), "utf8")) as T;
 
 // Topic tag → pattern for problems outside NeetCode; the first matching rule wins.
@@ -175,7 +175,7 @@ export async function seedCatalog(db: Db, data: CatalogData = loadCatalogData())
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1]?.endsWith("scripts/seed.ts")) {
   const url = process.env.DIRECT_URL || process.env.DATABASE_URL;
   if (!url) throw new Error("Set DIRECT_URL or DATABASE_URL");
   const db = createDb(url);
