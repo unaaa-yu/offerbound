@@ -58,6 +58,15 @@
 - **浏览器实操**：截图 QuickLog 和 `/log`。
 - **全量检查**：lint、typecheck、format:check、unit、unit:tz、int、e2e。
 
+## 执行中的偏差
+
+- `logPractice`、`updateLog`、`deleteLog` 都调用同一个 `syncProgress`：从该题的全部记录重算进度，不做增量更新。没有手动覆盖时，status 只来自记录，所以结果与逐条 `deriveStatus` 相同（有性质测试），而且只有一条代码路径。
+- 计划外多改了三个文件：
+  - `src/server/services/settings.ts`：加了 `getEstMinutes`，给 QuickLog 提供默认用时。
+  - `src/lib/format.ts`：`DIFFICULTY_CLASS` 从 `ListBoard` 移到这里，与 QuickLog、`/log` 共用。
+  - `src/components/log/LogFilters.tsx`：用 `next/form` 的 GET 表单，筛选条件放在 URL 里。
+- 题目选择框打开时没有默认高亮项：↓ 选第一项，直接 Enter 也选第一项。
+
 ## 风险
 
 - 全局快捷键容易和输入冲突。只在焦点不在可编辑元素、且没有修饰键时触发，并有 e2e 覆盖。
