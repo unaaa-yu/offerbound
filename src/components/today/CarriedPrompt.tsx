@@ -12,10 +12,20 @@ import type { TaskView } from "@/server/queries/today";
 export function CarriedPrompt({ tasks, tomorrow }: { tasks: TaskView[]; tomorrow: string }) {
   if (!tasks.length) return null;
   return (
-    <section aria-label="Carried tasks" className="flex flex-col gap-2">
-      {tasks.map((t) => (
-        <CarriedRow key={t.id} task={t} tomorrow={tomorrow} />
-      ))}
+    <section
+      aria-label="Carried tasks"
+      className="flex flex-col rounded-lg border-2 border-amber-300 bg-amber-50 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+    >
+      <p className="px-3 pt-2 pb-1 font-semibold">
+        {tasks.length === 1
+          ? "This has moved 3 days in a row. Still want it?"
+          : `These ${tasks.length} have moved 3 days in a row. Still want them?`}
+      </p>
+      <ul className="flex flex-col divide-y divide-amber-200 dark:divide-amber-900">
+        {tasks.map((t) => (
+          <CarriedRow key={t.id} task={t} tomorrow={tomorrow} />
+        ))}
+      </ul>
     </section>
   );
 }
@@ -34,14 +44,9 @@ function CarriedRow({ task: t, tomorrow }: { task: TaskView; tomorrow: string })
     });
 
   return (
-    <div
-      role="status"
-      data-testid="carried-prompt"
-      className="flex flex-wrap items-center gap-2 rounded-lg border-2 border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="font-semibold">{t.title}</span> has moved {t.carryCount} days in a row.
-        Still want it?
+    <li data-testid="carried-prompt" className="flex flex-wrap items-center gap-2 px-3 py-1.5">
+      <span className="min-w-0 flex-1 truncate">
+        {t.title} <span className="text-xs opacity-70">×{t.carryCount}</span>
       </span>
       {rescheduling ? (
         <form
@@ -57,10 +62,10 @@ function CarriedRow({ task: t, tomorrow }: { task: TaskView; tomorrow: string })
             min={tomorrow}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="h-8 w-40"
+            className="h-7 w-36"
             required
           />
-          <Button type="submit" size="sm" disabled={pending}>
+          <Button type="submit" size="sm" className="h-7 px-2.5" disabled={pending}>
             Move
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => setRescheduling(false)}>
@@ -72,6 +77,7 @@ function CarriedRow({ task: t, tomorrow }: { task: TaskView; tomorrow: string })
           <Button
             size="sm"
             variant="outline"
+            className="h-7 px-2.5"
             disabled={pending}
             onClick={() => resolve({ action: "keep" }, `Keeping ${t.title}`)}
           >
@@ -80,6 +86,7 @@ function CarriedRow({ task: t, tomorrow }: { task: TaskView; tomorrow: string })
           <Button
             size="sm"
             variant="outline"
+            className="h-7 px-2.5"
             disabled={pending}
             onClick={() => setRescheduling(true)}
           >
@@ -88,6 +95,7 @@ function CarriedRow({ task: t, tomorrow }: { task: TaskView; tomorrow: string })
           <Button
             size="sm"
             variant="outline"
+            className="h-7 px-2.5"
             disabled={pending}
             onClick={() => resolve({ action: "drop" }, `Dropped ${t.title}`)}
           >
@@ -95,6 +103,6 @@ function CarriedRow({ task: t, tomorrow }: { task: TaskView; tomorrow: string })
           </Button>
         </div>
       )}
-    </div>
+    </li>
   );
 }
