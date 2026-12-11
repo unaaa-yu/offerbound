@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Tuanzi } from "@/components/pixel/Tuanzi";
 import { AddTaskBar } from "@/components/today/AddTaskBar";
 import { CarriedPrompt } from "@/components/today/CarriedPrompt";
 import { ListStatusStrip } from "@/components/today/ListStatusStrip";
@@ -37,7 +36,7 @@ export default async function TodayPage() {
       </div>
       <TimeBudgetBar totals={day.totals} editable />
       {day.isRestDay && (
-        <Banner testId="rest-day" mood="sleep">
+        <Banner testId="rest-day">
           <span className="flex-1">
             <span className="font-semibold">Rest day.</span> No new problems today. Pull one if you
             feel like it.
@@ -46,7 +45,7 @@ export default async function TodayPage() {
         </Banner>
       )}
       {!day.isRestDay && allDone && (
-        <Banner testId="all-done" mood="happy">
+        <Banner testId="all-done">
           <span className="flex-1">
             <span className="font-semibold">All done for today.</span> Want a bonus one?
           </span>
@@ -81,22 +80,13 @@ export default async function TodayPage() {
   );
 }
 
-function Banner({
-  testId,
-  mood,
-  children,
-}: {
-  testId: string;
-  mood: "sleep" | "happy";
-  children: React.ReactNode;
-}) {
+function Banner({ testId, children }: { testId: string; children: React.ReactNode }) {
   return (
     <div
       role="status"
       data-testid={testId}
       className="flex flex-wrap items-center gap-3 rounded-xl border-2 bg-accent/60 px-4 py-3 text-sm"
     >
-      <Tuanzi mood={mood} scale={2} />
       {children}
     </div>
   );
