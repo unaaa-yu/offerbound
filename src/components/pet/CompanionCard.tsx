@@ -121,10 +121,7 @@ function ConvertXp({ convertible }: { convertible: number }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Convert XP to coins</DialogTitle>
-            <DialogDescription>
-              You can convert up to {convertible} XP, the XP above your current level, so your level
-              never drops.
-            </DialogDescription>
+            <DialogDescription>Up to {convertible} XP</DialogDescription>
           </DialogHeader>
           <form
             className="flex flex-col gap-2"
