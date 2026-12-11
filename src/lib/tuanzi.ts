@@ -1,20 +1,20 @@
 // Generated from docs/design/companion/tuanzi.json.
 
 export const TUANZI_PALETTE: Record<string, string> = {
-  "O": "#F2A866",
-  "o": "#FFF1DE",
-  "s": "#D9803E",
-  "k": "#3B2F2F",
-  "W": "#FFFFFF",
-  "e": "#4A3B3B",
-  "p": "#F48FA6",
-  "n": "#E86F8B",
-  "b": "#7FB8E6",
-  "r": "#E0566A",
-  "m": "#8A3B2E",
-  "z": "#9A8C82",
-  "y": "#F5C451",
-  "q": "#A0414E"
+  O: "#F2A866",
+  o: "#FFF1DE",
+  s: "#D9803E",
+  k: "#3B2F2F",
+  W: "#FFFFFF",
+  e: "#4A3B3B",
+  p: "#F48FA6",
+  n: "#E86F8B",
+  b: "#7FB8E6",
+  r: "#E0566A",
+  m: "#8A3B2E",
+  z: "#9A8C82",
+  y: "#F5C451",
+  q: "#A0414E",
 };
 
 export const TUANZI_MOODS = {

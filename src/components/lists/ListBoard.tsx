@@ -26,7 +26,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/select";
 import { run } from "@/lib/client-action";
-import { DIFFICULTY_CLASS } from "@/lib/format";
+import { PixelIcon } from "@/components/pixel/PixelIcon";
+import { DIFFICULTY_VARIANT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   removeListItemAction,
@@ -44,6 +45,16 @@ const STATUS_LABELS: Record<ProblemStatus, string> = {
   attempted: "Attempted",
   solved: "Solved",
   mastered: "Mastered",
+};
+
+const STATUS_CLASS: Record<ProblemStatus, string> = {
+  not_started: "text-muted-foreground",
+  attempted:
+    "border-transparent bg-amber-50 font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  solved:
+    "border-transparent bg-emerald-50 font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+  mastered:
+    "border-transparent bg-violet-50 font-semibold text-violet-700 dark:bg-violet-950 dark:text-violet-300",
 };
 
 type View = "grouped" | "flat";
@@ -186,7 +197,7 @@ export function ListBoard({ detail }: { detail: ListDetail }) {
           <option value="Medium">Medium</option>
           <option value="Hard">Hard</option>
         </NativeSelect>
-        <div className="flex rounded-md border p-0.5" role="group" aria-label="View">
+        <div className="flex rounded-lg border bg-card p-0.5" role="group" aria-label="View">
           {(["grouped", "flat"] as const).map((v) => (
             <button
               key={v}
@@ -194,7 +205,7 @@ export function ListBoard({ detail }: { detail: ListDetail }) {
               aria-pressed={view === v}
               onClick={() => setView(v)}
               className={cn(
-                "rounded px-3 py-1 text-sm text-muted-foreground",
+                "rounded-md px-3 py-1 text-sm font-semibold text-muted-foreground",
                 view === v && "bg-accent text-accent-foreground",
               )}
             >
@@ -223,12 +234,20 @@ export function ListBoard({ detail }: { detail: ListDetail }) {
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <div className="flex flex-col gap-6">
             {groups.map((g) => (
-              <Group key={g.key} groupKey={g.key} name={g.name} count={g.items.length}>
+              <Group
+                key={g.key}
+                groupKey={g.key}
+                name={g.name}
+                count={g.items.length}
+                done={
+                  g.items.filter((i) => i.status === "solved" || i.status === "mastered").length
+                }
+              >
                 <SortableContext
                   items={g.items.map((i) => i.id)}
                   strategy={verticalListSortingStrategy}
                 >
-                  <ul className="flex flex-col divide-y rounded-lg border">
+                  <ul className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card shadow-soft">
                     {g.items.map((item) => (
                       <Row
                         key={item.id}
@@ -253,11 +272,13 @@ function Group({
   groupKey,
   name,
   count,
+  done,
   children,
 }: {
   groupKey: string;
   name: string | null;
   count: number;
+  done: number;
   children: React.ReactNode;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `group:${groupKey}` });
@@ -267,12 +288,23 @@ function Group({
         <h3
           ref={setNodeRef}
           className={cn(
-            "flex items-center gap-2 rounded px-1 text-sm font-medium",
+            "flex items-center gap-2.5 rounded-lg px-1 py-0.5 text-base font-bold",
             isOver && "bg-accent",
           )}
         >
+          <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground shadow-[0_2px_0_var(--color-primary-edge)]">
+            <PixelIcon shape="heart" size={14} />
+          </span>
           {name}
-          <span className="text-xs font-normal text-muted-foreground">{count}</span>
+          <span className="text-sm font-semibold text-muted-foreground tabular-nums">
+            {done}/{count}
+          </span>
+          <span className="h-2 w-28 overflow-hidden rounded-full bg-secondary" aria-hidden>
+            <span
+              className="block h-full rounded-full bg-primary"
+              style={{ width: `${count ? (done / count) * 100 : 0}%` }}
+            />
+          </span>
         </h3>
       )}
       {children}
@@ -303,7 +335,7 @@ function Row({
       data-testid="list-item"
       data-problem-id={item.problemId}
       className={cn(
-        "flex items-center gap-3 bg-background px-3 py-2",
+        "flex items-center gap-3 bg-card px-3 py-2",
         isDragging && "relative z-10 opacity-80 shadow-md",
       )}
     >
@@ -329,12 +361,12 @@ function Row({
         {item.title}
       </a>
       {item.isPremium && <Badge variant="outline">Premium</Badge>}
-      <span className={cn("w-14 text-xs font-medium", DIFFICULTY_CLASS[item.difficulty])}>
-        {item.difficulty}
+      <span className="w-20">
+        <Badge variant={DIFFICULTY_VARIANT[item.difficulty]}>{item.difficulty}</Badge>
       </span>
       <NativeSelect
         aria-label={`Status of ${item.title}`}
-        className="h-8 w-32"
+        className={cn("h-8 w-32 rounded-full", STATUS_CLASS[item.status])}
         value={item.status}
         onChange={(e) => onStatus(e.target.value as ProblemStatus)}
       >

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { DeadlineEditor } from "@/components/lists/DeadlineEditor";
 import { ListBoard } from "@/components/lists/ListBoard";
 import { ListHeader } from "@/components/lists/ListHeader";
+import { ListHero } from "@/components/lists/ListHero";
 import { QuotaSummary } from "@/components/lists/QuotaSummary";
 import { AppError } from "@/lib/result";
 import { requireUser } from "@/server/auth/session";
@@ -36,8 +37,10 @@ export default async function ListPage({ params }: PageProps<"/lists/[id]">) {
         ← All lists
       </Link>
       <ListHeader list={detail.list} />
-      <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
-        <DeadlineEditor listId={detail.list.id} deadline={detail.list.deadline} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <ListHero list={detail.list}>
+          <DeadlineEditor listId={detail.list.id} deadline={detail.list.deadline} />
+        </ListHero>
         <QuotaSummary list={detail.list} restWeekdays={detail.restWeekdays} />
       </div>
       <ListBoard detail={detail} />
