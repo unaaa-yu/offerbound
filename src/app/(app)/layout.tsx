@@ -1,5 +1,8 @@
+import Link from "next/link";
+
 import { QuickLogButton, QuickLogProvider } from "@/components/log/QuickLogProvider";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
+import { Tuanzi } from "@/components/pixel/Tuanzi";
 import { Nav } from "@/components/shell/nav";
 import { ProgressChips } from "@/components/shell/ProgressChips";
 import { Button } from "@/components/ui/button";
@@ -7,7 +10,7 @@ import { requireUser } from "@/server/auth/session";
 import { now } from "@/server/clock";
 import { db } from "@/server/db/client";
 import { todayIn } from "@/server/domain/dates";
-import { getProgress } from "@/server/queries/progress";
+import { loadCompanion } from "@/server/queries/companion";
 import { listErrorTags } from "@/server/services/error-tags.service";
 import { getEstMinutes } from "@/server/services/settings";
 
@@ -24,10 +27,10 @@ function formatLongDate(date: string) {
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   const today = todayIn(user.timezone, await now());
-  const [estMinutes, errorTags, progress] = await Promise.all([
+  const [estMinutes, errorTags, { progress, pet }] = await Promise.all([
     getEstMinutes(db(), user.id),
     listErrorTags(db(), user.id),
-    getProgress(db(), user.id, today),
+    loadCompanion(user.id, user.timezone),
   ]);
 
   return (
@@ -43,7 +46,21 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             </span>
           </div>
           <Nav />
-          <div className="mt-auto flex flex-col gap-2 px-3">
+          <Link
+            href="/today"
+            title={`${pet.name} · fullness ${pet.fullness}/100`}
+            className="mt-auto flex items-center gap-3 rounded-xl bg-accent/60 px-3 py-2 hover:bg-accent"
+            data-testid="sidebar-pet"
+          >
+            <Tuanzi mood={pet.mood} scale={2} />
+            <span className="flex flex-col text-xs">
+              <span className="font-bold">{pet.name}</span>
+              <span className="text-muted-foreground">
+                {{ happy: "Happy", hungry: "Hungry", sad: "Grumpy", sleep: "Sleeping" }[pet.mood]}
+              </span>
+            </span>
+          </Link>
+          <div className="flex flex-col gap-2 px-3">
             <span className="truncate text-xs text-muted-foreground" title={user.email}>
               {user.email}
             </span>
@@ -60,7 +77,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               {formatLongDate(today)}
             </time>
             <div className="flex items-center gap-4">
-              <ProgressChips progress={progress} />
+              <ProgressChips progress={progress} coins={pet.coins} />
               <span className="text-xs text-muted-foreground">{user.timezone}</span>
               <QuickLogButton />
             </div>

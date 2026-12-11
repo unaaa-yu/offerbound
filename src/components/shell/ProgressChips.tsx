@@ -12,7 +12,7 @@ function Chip({ children, title }: { children: React.ReactNode; title: string })
   );
 }
 
-export function ProgressChips({ progress }: { progress: Progress }) {
+export function ProgressChips({ progress, coins }: { progress: Progress; coins: number }) {
   const left = progress.toNext - progress.intoLevel;
   return (
     <div className="flex items-center gap-2" data-testid="progress-chips">
@@ -24,6 +24,10 @@ export function ProgressChips({ progress }: { progress: Progress }) {
       <Chip title={`${left} XP to Lv.${progress.level + 1}`}>
         <PixelIcon shape="star" size={14} className="text-amber-500" />
         <span data-testid="xp">{progress.xp}</span> XP
+      </Chip>
+      <Chip title="Coins to feed Tuanzi. Every XP earns one.">
+        <PixelIcon shape="coin" size={14} className="text-amber-500" />
+        <span data-testid="coins">{coins}</span>
       </Chip>
       <Chip title={`${progress.intoLevel} / ${progress.toNext} XP into this level`}>
         Lv.<span data-testid="level">{progress.level}</span>
