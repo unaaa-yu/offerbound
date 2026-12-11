@@ -3,6 +3,7 @@ CREATE TABLE "pets" (
 	"name" text DEFAULT 'Tuanzi' NOT NULL,
 	"fullness" integer NOT NULL,
 	"fullness_on" date NOT NULL,
+	"xp_converted" integer DEFAULT 0 NOT NULL,
 	"coins_spent" integer DEFAULT 0 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );

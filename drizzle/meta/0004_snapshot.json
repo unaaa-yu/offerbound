@@ -1,5 +1,5 @@
 {
-  "id": "3d23473c-55e8-4811-a094-d2687cbd4f3f",
+  "id": "e5673954-d689-4e8f-ba82-38b02226cd86",
   "prevId": "0cd2b151-ccd3-4d39-8280-ff77d68a4874",
   "version": "7",
   "dialect": "postgresql",
@@ -2881,6 +2881,13 @@
           "type": "date",
           "primaryKey": false,
           "notNull": true
+        },
+        "xp_converted": {
+          "name": "xp_converted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
         },
         "coins_spent": {
           "name": "coins_spent",

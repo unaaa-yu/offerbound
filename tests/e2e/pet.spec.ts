@@ -20,7 +20,7 @@ async function logSolved(page: Page, query: string, title: string) {
   await expect(dialog).toBeHidden();
 }
 
-test("coins from practice feed Tuanzi on the Today page", async ({ page }) => {
+test("XP converted to coins feeds Tuanzi on the Today page", async ({ page }) => {
   // 9 AM Tuesday in Los Angeles.
   await setNow(page, "2026-12-08T17:00:00Z");
   await devLogin(page);
@@ -32,7 +32,16 @@ test("coins from practice feed Tuanzi on the Today page", async ({ page }) => {
 
   await logSolved(page, "two sum", "Two Sum");
   await logSolved(page, "3sum", "3Sum");
+  await expect(page.getByTestId("pet-coins")).toHaveText("0");
+
+  await page.getByRole("button", { name: /Convert XP/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Convert XP to coins" });
+  await expect(dialog.getByLabel("XP to convert")).toHaveValue("30");
+  await dialog.getByRole("button", { name: "Convert 30 XP" }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByTestId("pet-coins")).toHaveText("30");
+  await expect(page.getByTestId("xp")).toHaveText("0");
+  await expect(page.getByTestId("level")).toHaveText("1");
 
   await feed.click();
   await expect(page.getByTestId("pet-fullness")).toHaveText("100 / 100");

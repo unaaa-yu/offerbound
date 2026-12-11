@@ -38,9 +38,17 @@ describe("fed", () => {
 });
 
 describe("coinBalance", () => {
+  it("is converted XP minus coins spent", () => {
+    expect(coinBalance(100, 1, 30)).toBe(70);
+  });
+
+  it("adds 30 coins per level above 1", () => {
+    expect(coinBalance(0, 3, 0)).toBe(60);
+    expect(coinBalance(10, 2, 30)).toBe(10);
+  });
+
   it("never goes negative", () => {
-    expect(coinBalance(100, 30)).toBe(70);
-    expect(coinBalance(20, 30)).toBe(0);
+    expect(coinBalance(20, 1, 30)).toBe(0);
   });
 });
 

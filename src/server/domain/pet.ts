@@ -4,6 +4,7 @@ export const START_FULLNESS = 80;
 export const DAILY_HUNGER = 17;
 export const FISH_COST = 30;
 export const FISH_FULLNESS = 35;
+export const LEVEL_UP_COINS = 30;
 
 export type PetMood = "happy" | "hungry" | "sad" | "sleep";
 
@@ -28,8 +29,9 @@ export function fed(fullness: number): number {
   return clamp(fullness + FISH_FULLNESS);
 }
 
-export function coinBalance(xp: number, spent: number): number {
-  return Math.max(0, xp - spent);
+/** Coins from converted XP plus a bonus for every level reached above Lv.1. */
+export function coinBalance(converted: number, level: number, spent: number): number {
+  return Math.max(0, converted + (level - 1) * LEVEL_UP_COINS - spent);
 }
 
 export function petMood(fullness: number, isRestDay: boolean, localHour: number): PetMood {

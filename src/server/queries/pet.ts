@@ -19,6 +19,8 @@ export type PetView = {
   mood: PetMood;
   coins: number;
   canFeed: boolean;
+  /** XP earned past the current level's start; only this can become coins. */
+  convertible: number;
 };
 
 export async function ensurePet(db: Conn, userId: string, today: LocalDate) {
@@ -33,7 +35,7 @@ export async function getPet(
   userId: string,
   today: LocalDate,
   localHour: number,
-  xp: number,
+  progress: { level: number; intoLevel: number },
 ): Promise<PetView> {
   await ensurePet(db, userId, today);
   const [[pet], settings] = await Promise.all([
@@ -42,12 +44,13 @@ export async function getPet(
   ]);
   const rest = settings.restWeekdays;
   const fullness = currentFullness(pet.fullness, pet.fullnessOn as LocalDate, today, rest);
-  const coins = coinBalance(xp, pet.coinsSpent);
+  const coins = coinBalance(pet.xpConverted, progress.level, pet.coinsSpent);
   return {
     name: pet.name,
     fullness,
     mood: petMood(fullness, rest.includes(weekday(today)), localHour),
     coins,
     canFeed: coins >= FISH_COST && fullness < 100,
+    convertible: progress.intoLevel,
   };
 }

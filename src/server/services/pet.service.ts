@@ -24,7 +24,7 @@ export async function feedPet(db: Db, userId: string, today: LocalDate) {
       today,
       settings.restWeekdays,
     );
-    if (coinBalance(progress.xp, pet.coinsSpent) < FISH_COST) {
+    if (coinBalance(pet.xpConverted, progress.level, pet.coinsSpent) < FISH_COST) {
       throw new AppError("CONFLICT", `Not enough coins. A fish costs ${FISH_COST}.`);
     }
     if (fullness >= 100) throw new AppError("CONFLICT", "Tuanzi is already full.");
@@ -33,6 +33,30 @@ export async function feedPet(db: Db, userId: string, today: LocalDate) {
       .set({ fullness: fed(fullness), fullnessOn: today, coinsSpent: pet.coinsSpent + FISH_COST })
       .where(eq(pets.userId, userId))
       .returning();
-    return { fullness: row.fullness, coins: coinBalance(progress.xp, row.coinsSpent) };
+    return {
+      fullness: row.fullness,
+      coins: coinBalance(row.xpConverted, progress.level, row.coinsSpent),
+    };
+  });
+}
+
+/** Turns XP earned within the current level into coins, 1 for 1, so the level never drops. */
+export async function convertXp(db: Db, userId: string, today: LocalDate, amount: number) {
+  return db.transaction(async (tx) => {
+    await ensurePet(tx, userId, today);
+    const [pet] = await tx.select().from(pets).where(eq(pets.userId, userId)).for("update");
+    const progress = await getProgress(tx, userId, today);
+    if (amount > progress.intoLevel) {
+      throw new AppError(
+        "CONFLICT",
+        `Only ${progress.intoLevel} XP is left above Lv.${progress.level}. Converting more would drop your level.`,
+      );
+    }
+    const [row] = await tx
+      .update(pets)
+      .set({ xpConverted: pet.xpConverted + amount })
+      .where(eq(pets.userId, userId))
+      .returning();
+    return { coins: coinBalance(row.xpConverted, progress.level, row.coinsSpent) };
   });
 }

@@ -12,6 +12,6 @@ export const loadCompanion = cache(async (userId: string, timezone: string) => {
   const at = await now();
   const today = todayIn(timezone, at);
   const progress = await getProgress(db(), userId, today);
-  const pet = await getPet(db(), userId, today, localHour(timezone, at), progress.xp);
+  const pet = await getPet(db(), userId, today, localHour(timezone, at), progress);
   return { today, progress, pet };
 });
