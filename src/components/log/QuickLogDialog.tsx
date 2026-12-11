@@ -20,6 +20,7 @@ import { run } from "@/lib/client-action";
 import { ERROR_TYPES, OUTCOMES, PATTERNS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { createErrorTagAction, logPracticeAction, updateLogAction } from "@/server/actions/logs";
+import { completeTaskAction } from "@/server/actions/today";
 import type { EstMinutes } from "@/server/db/schema/users";
 import type { Outcome } from "@/server/domain/status";
 import type { ErrorTag } from "@/server/services/error-tags.service";
@@ -45,11 +46,12 @@ export function QuickLogDialog({
   onClose: () => void;
 }) {
   const editing = request.mode === "edit" ? request.log : null;
+  const forTask = request.mode === "task" ? request : null;
   const initialProblem: ProblemLite | null = editing
     ? editing.problem
-    : request.mode === "create"
-      ? (request.problem ?? null)
-      : null;
+    : request.mode === "edit"
+      ? null
+      : (request.problem ?? null);
 
   const [problem, setProblem] = useState<ProblemLite | null>(initialProblem);
   const [outcome, setOutcome] = useState<Outcome | null>(editing?.outcome ?? null);
@@ -123,19 +125,28 @@ export function QuickLogDialog({
       notes: notes.trim() || null,
     };
     start(async () => {
-      const res = editing
-        ? await run(updateLogAction({ logId: editing.id, ...fields }))
-        : await run(
-            logPracticeAction({
-              ...fields,
-              problemId: problem.id,
-              source: "quick",
-              listId: request.mode === "create" ? request.listId : undefined,
-            }),
-          );
+      const { practicedOn, ...taskFields } = fields;
+      const res = forTask
+        ? await run(completeTaskAction({ taskId: forTask.taskId, problem: taskFields }))
+        : editing
+          ? await run(updateLogAction({ logId: editing.id, ...taskFields, practicedOn }))
+          : await run(
+              logPracticeAction({
+                ...fields,
+                problemId: problem.id,
+                source: "quick",
+                listId: request.mode === "create" ? request.listId : undefined,
+              }),
+            );
       if (!res.ok) return;
       const label = OUTCOMES.find((o) => o.value === outcome)!.label;
-      toast.success(editing ? `Updated ${problem.title}` : `Logged ${problem.title}: ${label}`);
+      toast.success(
+        editing
+          ? `Updated ${problem.title}`
+          : forTask
+            ? `Done: ${problem.title} (${label})`
+            : `Logged ${problem.title}: ${label}`,
+      );
       onClose();
     });
   }
@@ -194,7 +205,9 @@ export function QuickLogDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit log" : "Log practice"}</DialogTitle>
+          <DialogTitle>
+            {editing ? "Edit log" : forTask ? "Complete task" : "Log practice"}
+          </DialogTitle>
           <DialogDescription>
             Pick a problem, press 1–4 for the outcome, then Enter.
           </DialogDescription>
@@ -207,9 +220,9 @@ export function QuickLogDialog({
             submit();
           }}
         >
-          {editing ? (
-            <p className="text-sm font-medium">
-              #{editing.problem.id} {editing.problem.title}
+          {editing || forTask ? (
+            <p className="text-sm font-medium" data-testid="quicklog-problem">
+              #{problem!.id} {problem!.title}
             </p>
           ) : (
             <ProblemCombobox value={problem} onChange={chooseProblem} inputRef={comboRef} />
@@ -280,16 +293,18 @@ export function QuickLogDialog({
                 onChange={(e) => setAttempts(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ql-date">Date</Label>
-              <Input
-                id="ql-date"
-                type="date"
-                max={today}
-                value={practicedOn}
-                onChange={(e) => setPracticedOn(e.target.value)}
-              />
-            </div>
+            {!forTask && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="ql-date">Date</Label>
+                <Input
+                  id="ql-date"
+                  type="date"
+                  max={today}
+                  value={practicedOn}
+                  onChange={(e) => setPracticedOn(e.target.value)}
+                />
+              </div>
+            )}
           </div>
 
           <fieldset className="flex flex-col gap-1.5">
@@ -395,7 +410,7 @@ export function QuickLogDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={pending} aria-keyshortcuts="Enter">
-              {editing ? "Save" : "Log"}
+              {editing ? "Save" : forTask ? "Done" : "Log"}
               <kbd aria-hidden className="ml-1 text-[10px] opacity-70">
                 Enter
               </kbd>
