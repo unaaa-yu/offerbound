@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/today", label: "Today" },
-  { href: "/lists", label: "Lists" },
-  { href: "/log", label: "Log" },
+  { href: "/today", label: "Today", icon: "sun" },
+  { href: "/lists", label: "Lists", icon: "book" },
+  { href: "/log", label: "Log", icon: "check" },
 ] as const;
 
 export function Nav() {
@@ -23,10 +24,11 @@ export function Nav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-accent-foreground",
               active && "bg-accent text-accent-foreground",
             )}
           >
+            <PixelIcon shape={item.icon} size={14} />
             {item.label}
           </Link>
         );
