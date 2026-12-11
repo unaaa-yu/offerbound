@@ -27,25 +27,23 @@ export function CompanionCard({ pet, happyLine }: { pet: PetView; happyLine: str
   return (
     <section
       aria-label="Companion"
-      className="flex flex-col items-center gap-5 rounded-xl border bg-card p-6 shadow-soft sm:flex-row sm:items-end"
+      className="flex items-center gap-5 rounded-xl border bg-card px-5 py-4 shadow-soft"
     >
-      <div className="flex shrink-0 flex-col items-center gap-2">
-        <p
-          className="max-w-52 rounded-xl border-2 border-foreground bg-card px-3 py-1.5 text-center text-sm font-bold shadow-[3px_3px_0_var(--color-primary)]"
-          data-testid="pet-line"
-        >
-          {line}
-        </p>
-        <Tuanzi mood={pet.mood} scale={7} />
-      </div>
-      <div className="flex w-full flex-col gap-4">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-xl font-extrabold">{pet.name}</h2>
+      <Tuanzi mood={pet.mood} scale={5} />
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h2 className="text-lg font-extrabold">{pet.name}</h2>
           <span className="text-sm font-semibold text-muted-foreground" data-testid="pet-mood">
             {{ happy: "Happy", hungry: "Hungry", sad: "Grumpy", sleep: "Sleeping" }[pet.mood]}
           </span>
+          <p
+            className="rounded-xl border-2 border-foreground bg-card px-2.5 py-0.5 text-xs font-bold shadow-[2px_2px_0_var(--color-primary)]"
+            data-testid="pet-line"
+          >
+            {line}
+          </p>
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           <div className="flex justify-between text-xs font-semibold text-muted-foreground">
             <span>Fullness</span>
             <span data-testid="pet-fullness">{pet.fullness} / 100</span>

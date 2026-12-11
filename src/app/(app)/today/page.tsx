@@ -30,6 +30,7 @@ export default async function TodayPage() {
           {day.totals.done} / {day.totals.total} done
         </span>
       </div>
+      <CompanionCard pet={pet} happyLine="Full and happy! Let's solve something together." />
       <TimeBudgetBar totals={day.totals} editable />
       <ListStatusStrip lists={day.lists} />
       {day.lists.length === 0 && (
@@ -45,7 +46,6 @@ export default async function TodayPage() {
       )}
       <TaskBoard tasks={day.tasks} editable />
       <AddTaskBar />
-      <CompanionCard pet={pet} happyLine="Full and happy! Let's solve something together." />
     </div>
   );
 }
