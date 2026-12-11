@@ -12,7 +12,9 @@ import { QuickLogDialog } from "./QuickLogDialog";
 import { isQuickLogShortcut } from "./shortcut";
 
 export type QuickLogRequest =
-  { mode: "create"; problem?: ProblemLite; listId?: string } | { mode: "edit"; log: LogRow };
+  | { mode: "create"; problem?: ProblemLite; listId?: string }
+  | { mode: "edit"; log: LogRow }
+  | { mode: "task"; taskId: string; problem: ProblemLite };
 
 type Ctx = { open: (req?: QuickLogRequest) => void };
 
