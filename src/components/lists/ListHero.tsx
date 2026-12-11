@@ -1,0 +1,48 @@
+import { Tuanzi } from "@/components/pixel/Tuanzi";
+import type { ListSummary } from "@/server/queries/lists";
+
+function bubbleText(list: ListSummary) {
+  const q = list.quota;
+  const unit = list.weightMode === "uniform" ? "problems" : "pts";
+  if (!list.deadline) return "Set a deadline and I'll pace you!";
+  if (q.overdue) return "Past the deadline. Let's finish strong!";
+  if (q.isRestDay) return "Rest day today. Nap time!";
+  if (q.status.kind === "behind") return `A bit behind. ${q.todayQuotaPoints} ${unit} today helps!`;
+  return `${q.todayQuotaPoints} ${unit} today and we're right on pace!`;
+}
+
+export function ListHero({ list, children }: { list: ListSummary; children: React.ReactNode }) {
+  const pct = list.itemCount ? Math.round((list.doneCount / list.itemCount) * 100) : 0;
+  return (
+    <section
+      aria-label="Progress"
+      className="relative flex items-end justify-between gap-4 overflow-hidden rounded-xl border bg-card p-5 shadow-soft"
+    >
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex items-center gap-4 rounded-xl bg-accent/60 px-4 py-3">
+          <div
+            className="grid size-14 shrink-0 place-items-center rounded-full text-lg font-extrabold"
+            style={{
+              background: `conic-gradient(var(--color-primary) ${pct * 3.6}deg, var(--color-secondary) 0)`,
+            }}
+          >
+            <span className="grid size-10 place-items-center rounded-full bg-card">{pct}%</span>
+          </div>
+          <div className="flex flex-col">
+            <span className="text-sm font-bold">
+              {list.doneCount} / {list.itemCount} solved
+            </span>
+            <span className="text-xs text-muted-foreground">Keep going, one problem at a time</span>
+          </div>
+        </div>
+        {children}
+      </div>
+      <div className="flex shrink-0 flex-col items-center gap-1 self-stretch">
+        <p className="max-w-44 rounded-xl border-2 border-foreground bg-card px-3 py-1.5 text-center text-xs font-bold shadow-[3px_3px_0_var(--color-primary)]">
+          {bubbleText(list)}
+        </p>
+        <Tuanzi mood={list.quota.isRestDay ? "sleep" : "happy"} scale={5} className="mt-auto" />
+      </div>
+    </section>
+  );
+}

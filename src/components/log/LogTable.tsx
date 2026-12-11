@@ -3,6 +3,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 
+import { PixelIcon, type PixelShape } from "@/components/pixel/PixelIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,8 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { run } from "@/lib/client-action";
 import { ERROR_TYPES, OUTCOMES, PATTERNS } from "@/lib/constants";
-import { DIFFICULTY_CLASS, formatDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { DIFFICULTY_VARIANT, formatDate } from "@/lib/format";
 import { deleteLogAction, listLogsAction } from "@/server/actions/logs";
 import type { LogFilters, LogPage, LogRow } from "@/server/queries/logs";
 
@@ -26,11 +26,14 @@ import { useQuickLog } from "./QuickLogProvider";
 const OUTCOME_LABEL = new Map<string, string>(OUTCOMES.map((o) => [o.value, o.label]));
 const ERROR_LABEL = new Map<string, string>(ERROR_TYPES.map((e) => [e.value, e.label]));
 const PATTERN_NAME = new Map<string, string>(PATTERNS.map((p) => [p.slug, p.name]));
-const OUTCOME_CLASS: Record<string, string> = {
-  solved_alone: "text-emerald-700 dark:text-emerald-400",
-  with_hint: "text-sky-700 dark:text-sky-400",
-  saw_solution: "text-amber-700 dark:text-amber-400",
-  failed: "text-rose-700 dark:text-rose-400",
+const OUTCOME_STYLE: Record<
+  string,
+  { variant: "green" | "amber" | "violet" | "rose"; icon: PixelShape }
+> = {
+  solved_alone: { variant: "green", icon: "check" },
+  with_hint: { variant: "amber", icon: "star" },
+  saw_solution: { variant: "violet", icon: "eye" },
+  failed: { variant: "rose", icon: "x" },
 };
 
 export function LogTable({ initial, filters }: { initial: LogPage; filters: LogFilters }) {
@@ -74,9 +77,9 @@ export function LogTable({ initial, filters }: { initial: LogPage; filters: LogF
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-xl border bg-card shadow-soft">
         <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+          <thead className="border-b text-left text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Date</th>
               <th className="px-3 py-2 font-medium">Problem</th>
@@ -108,34 +111,34 @@ export function LogTable({ initial, filters }: { initial: LogPage; filters: LogF
                     </span>{" "}
                     {r.problem.title}
                   </a>
-                  <div className={cn("text-xs", DIFFICULTY_CLASS[r.problem.difficulty])}>
+                  <Badge variant={DIFFICULTY_VARIANT[r.problem.difficulty]} className="mt-1">
                     {r.problem.difficulty}
-                  </div>
+                  </Badge>
                 </td>
-                <td
-                  className={cn(
-                    "px-3 py-2 font-medium whitespace-nowrap",
-                    OUTCOME_CLASS[r.outcome],
-                  )}
-                >
-                  {OUTCOME_LABEL.get(r.outcome)}
+                <td className="px-3 py-2 whitespace-nowrap">
+                  <Badge variant={OUTCOME_STYLE[r.outcome]?.variant ?? "outline"}>
+                    {OUTCOME_STYLE[r.outcome] && (
+                      <PixelIcon shape={OUTCOME_STYLE[r.outcome].icon} size={12} />
+                    )}
+                    {OUTCOME_LABEL.get(r.outcome)}
+                  </Badge>
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.durationMin ?? "–"}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.attempts}</td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap gap-1">
                     {r.patternTags.map((t) => (
-                      <Badge key={t} variant="secondary">
+                      <Badge key={t} variant="sky">
                         {PATTERN_NAME.get(t) ?? t}
                       </Badge>
                     ))}
                     {r.errorTypes.map((t) => (
-                      <Badge key={t} variant="outline">
+                      <Badge key={t} variant="rose">
                         {ERROR_LABEL.get(t) ?? t}
                       </Badge>
                     ))}
                     {r.customErrors.map((t) => (
-                      <Badge key={t.id} variant="outline">
+                      <Badge key={t.id} variant="rose">
                         {t.label}
                       </Badge>
                     ))}

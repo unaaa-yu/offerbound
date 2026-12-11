@@ -21,3 +21,9 @@ export const DIFFICULTY_CLASS = {
   Medium: "text-amber-700 dark:text-amber-400",
   Hard: "text-rose-700 dark:text-rose-400",
 } as const;
+
+export const DIFFICULTY_VARIANT = {
+  Easy: "green",
+  Medium: "amber",
+  Hard: "rose",
+} as const;

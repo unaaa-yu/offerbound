@@ -1,4 +1,5 @@
 import { QuickLogButton, QuickLogProvider } from "@/components/log/QuickLogProvider";
+import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { Nav } from "@/components/shell/nav";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/server/auth/session";
@@ -29,8 +30,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <QuickLogProvider today={today} estMinutes={estMinutes} errorTags={errorTags}>
       <div className="flex min-h-full flex-1">
-        <aside className="flex w-56 shrink-0 flex-col gap-6 border-r bg-muted/40 p-4">
-          <div className="px-3 text-lg font-semibold tracking-tight">Offerbound</div>
+        <aside className="flex w-56 shrink-0 flex-col gap-6 border-r bg-card p-4">
+          <div className="flex items-center gap-2.5 px-1 text-lg font-extrabold tracking-tight">
+            <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_3px_0_var(--color-primary-edge)]">
+              <PixelIcon shape="flame" size={18} />
+            </span>
+            <span>
+              Offer<span className="text-primary">bound</span>
+            </span>
+          </div>
           <Nav />
           <div className="mt-auto flex flex-col gap-2 px-3">
             <span className="truncate text-xs text-muted-foreground" title={user.email}>
@@ -44,7 +52,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 items-center justify-between border-b px-6">
+          <header className="flex h-14 items-center justify-between px-6 pt-2">
             <time dateTime={today} data-testid="header-date" className="text-sm font-medium">
               {formatLongDate(today)}
             </time>
