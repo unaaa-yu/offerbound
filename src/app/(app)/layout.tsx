@@ -30,7 +30,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <QuickLogProvider today={today} estMinutes={estMinutes} errorTags={errorTags}>
       <div className="flex min-h-full flex-1">
         <aside className="flex w-56 shrink-0 flex-col gap-6 border-r bg-muted/40 p-4">
-          <div className="px-3 text-lg font-semibold tracking-tight">Offerbound</div>
+          <div className="px-3 text-lg font-bold tracking-tight">
+            Offer<span className="text-primary">bound</span>
+          </div>
           <Nav />
           <div className="mt-auto flex flex-col gap-2 px-3">
             <span className="truncate text-xs text-muted-foreground" title={user.email}>
