@@ -10,6 +10,18 @@ export function formatDate(date: string): string {
   return DATE_FMT.format(new Date(`${date}T00:00:00Z`));
 }
 
+const LONG_DATE_FMT = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function formatLongDate(date: string): string {
+  return LONG_DATE_FMT.format(new Date(`${date}T00:00:00Z`));
+}
+
 export function formatRate(rate: number): string {
   return rate.toFixed(2).replace(/\.?0+$/, "");
 }

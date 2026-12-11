@@ -54,10 +54,13 @@ const GROUP_ORDER: string[] = [
 export function TaskBoard({
   tasks: initial,
   editable,
+  canUndo = editable,
 }: {
   tasks: TaskView[];
-  /** Today and yesterday can be changed; older days are read-only. */
+  /** Today can be changed in full. */
   editable: boolean;
+  /** Completions can still be undone yesterday. */
+  canUndo?: boolean;
 }) {
   const quickLog = useQuickLog();
   const [tasks, setTasks] = useState(initial);
@@ -161,6 +164,7 @@ export function TaskBoard({
                     key={t.id}
                     task={t}
                     editable={editable}
+                    canUndo={canUndo}
                     onToggle={() => toggle(t)}
                     onSkip={() =>
                       optimistic(t.id, { status: "skipped" }, () =>
@@ -194,6 +198,7 @@ export function TaskBoard({
 function TaskRow({
   task: t,
   editable,
+  canUndo,
   onToggle,
   onSkip,
   onUnskip,
@@ -201,6 +206,7 @@ function TaskRow({
 }: {
   task: TaskView;
   editable: boolean;
+  canUndo: boolean;
   onToggle: () => void;
   onSkip: () => void;
   onUnskip: () => void;
@@ -239,7 +245,7 @@ function TaskRow({
         role="checkbox"
         aria-checked={done}
         aria-label={`${done ? "Undo" : "Complete"} ${t.title}`}
-        disabled={!editable || skipped}
+        disabled={done ? !canUndo : !editable || skipped}
         onClick={onToggle}
         className={cn(
           "flex size-5 shrink-0 items-center justify-center rounded border transition-colors disabled:opacity-40",
