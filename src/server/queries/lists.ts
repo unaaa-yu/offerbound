@@ -204,3 +204,63 @@ export async function searchProblems(
     .limit(input.limit ?? 20);
   return rows;
 }
+
+/** True when every active list with a quota today has met it; false on days without any quota. */
+export async function quotaMetToday(db: Conn, userId: string, today: LocalDate) {
+  const settings = await getPlanSettings(db, userId);
+  const lists = (
+    await db
+      .select()
+      .from(problemLists)
+      .where(and(eq(problemLists.userId, userId), eq(problemLists.isActive, true)))
+  ).filter((l) => l.deadline && l.archivedAt === null);
+  if (lists.length === 0) return false;
+  const rows = await db
+    .select({
+      listId: listItems.listId,
+      difficulty: problems.difficulty,
+      status: userProblems.status,
+      firstSolvedOn: userProblems.firstSolvedOn,
+    })
+    .from(listItems)
+    .innerJoin(problems, eq(problems.id, listItems.problemId))
+    .leftJoin(
+      userProblems,
+      and(eq(userProblems.problemId, listItems.problemId), eq(userProblems.userId, userId)),
+    )
+    .where(
+      and(
+        eq(listItems.userId, userId),
+        inArray(
+          listItems.listId,
+          lists.map((l) => l.id),
+        ),
+      ),
+    );
+
+  let anyQuota = false;
+  for (const list of lists) {
+    const items = rows
+      .filter((r) => r.listId === list.id)
+      .map((r) => ({ ...r, status: (r.status ?? "not_started") as ProblemStatus }));
+    const weights = weightsFor(list.weightMode ?? settings.weightMode, settings);
+    const todayDonePoints = items
+      .filter((i) => isDone(i.status) && i.firstSolvedOn === today)
+      .reduce((sum, i) => sum + weights[i.difficulty], 0);
+    const quota = computeQuota({
+      today,
+      deadline: list.deadline as LocalDate,
+      bufferDays: list.bufferDays ?? settings.bufferDays,
+      restWeekdays: settings.restWeekdays,
+      items,
+      weights,
+      anchorDate: list.anchorDate as LocalDate,
+      anchorDonePoints: list.anchorDonePoints,
+      todayDonePoints,
+    });
+    if (quota.todayQuotaPoints <= 0) continue;
+    anyQuota = true;
+    if (todayDonePoints < quota.todayQuotaPoints) return false;
+  }
+  return anyQuota;
+}

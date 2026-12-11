@@ -1,5 +1,6 @@
 import { Tuanzi } from "@/components/pixel/Tuanzi";
 import type { ListSummary } from "@/server/queries/lists";
+import type { Progress } from "@/server/queries/progress";
 
 function bubbleText(list: ListSummary) {
   const q = list.quota;
@@ -11,7 +12,15 @@ function bubbleText(list: ListSummary) {
   return `${q.todayQuotaPoints} ${unit} today and we're right on pace!`;
 }
 
-export function ListHero({ list, children }: { list: ListSummary; children: React.ReactNode }) {
+export function ListHero({
+  list,
+  progress,
+  children,
+}: {
+  list: ListSummary;
+  progress: Progress;
+  children: React.ReactNode;
+}) {
   const pct = list.itemCount ? Math.round((list.doneCount / list.itemCount) * 100) : 0;
   return (
     <section
@@ -32,7 +41,10 @@ export function ListHero({ list, children }: { list: ListSummary; children: Reac
             <span className="text-sm font-bold">
               {list.doneCount} / {list.itemCount} solved
             </span>
-            <span className="text-xs text-muted-foreground">Keep going, one problem at a time</span>
+            <span className="text-xs text-muted-foreground">
+              Lv.{progress.level} · {progress.intoLevel} / {progress.toNext} XP to Lv.
+              {progress.level + 1}
+            </span>
           </div>
         </div>
         {children}
