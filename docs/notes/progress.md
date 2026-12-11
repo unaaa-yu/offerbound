@@ -1,6 +1,10 @@
 # Progress
 
-## Current milestone: custom error tags (follow-up to M2, PR open, waiting for merge)
+## Current milestone: M3 daily hub (plan written, waiting for confirmation)
+
+Plan: [docs/plans/2026-12-11-m3-daily-hub.md](../plans/2026-12-11-m3-daily-hub.md)
+
+## Custom error tags (merged as PR #4 on 2026-12-11)
 
 M2 merged as PR #3 on 2026-12-08.
 
