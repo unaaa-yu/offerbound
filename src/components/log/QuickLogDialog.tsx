@@ -94,7 +94,7 @@ export function QuickLogDialog({
     if (!p) return;
     if (!durationTouched) setDuration(String(estMinutes[p.difficulty]));
     setPatternTags(p.patternSlug ? [p.patternSlug] : []);
-    requestAnimationFrame(() => focusOutcome(outcome));
+    focusOutcome(outcome);
   }
 
   function chooseOutcome(o: Outcome) {
