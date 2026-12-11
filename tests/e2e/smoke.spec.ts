@@ -15,7 +15,7 @@ test("dev login lands on an empty Today page with the local date", async ({ page
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
   await expect(page.getByTestId("header-date")).toHaveText("Tuesday, December 8, 2026");
   await expect(page.getByText("America/Los_Angeles")).toBeVisible();
-  await expect(page.getByText("No plan yet")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start with NeetCode 150" })).toBeVisible();
 });
 
 test.describe("browser in Asia/Shanghai", () => {

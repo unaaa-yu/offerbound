@@ -8,6 +8,7 @@ import { db } from "@/server/db/client";
 import { todayFor } from "@/server/clock";
 import { isLocalDate, type LocalDate } from "@/server/domain/dates";
 import { searchProblems } from "@/server/queries/lists";
+import { recomputeTodayForList } from "@/server/services/daily-plan.service";
 import * as lists from "@/server/services/list.service";
 
 import { action } from "./action";
@@ -19,6 +20,10 @@ const localDate = z
   .transform((s) => s as LocalDate);
 const difficulty = z.enum(["Easy", "Medium", "Hard"]);
 const status = z.enum(["not_started", "attempted", "solved", "mastered"]);
+
+async function recompute(userId: string, timezone: string, listId: string) {
+  await recomputeTodayForList(db(), userId, listId, await todayFor(timezone));
+}
 
 function touch(id?: string) {
   revalidatePath("/lists");
@@ -38,6 +43,7 @@ export const createListFromPresetAction = action(
       input,
       await todayFor(user.timezone),
     );
+    await recompute(user.id, user.timezone, res.listId);
     touch();
     return res;
   },
@@ -47,6 +53,7 @@ export const createManualListAction = action(
   z.object({ name: z.string().trim().min(1).max(100), deadline: localDate.nullish() }),
   async (input, user) => {
     const res = await lists.createManualList(db(), user.id, input, await todayFor(user.timezone));
+    await recompute(user.id, user.timezone, res.listId);
     touch();
     return res;
   },
@@ -63,6 +70,7 @@ export const updateListAction = action(
   }),
   async (input, user) => {
     await lists.updateList(db(), user.id, input);
+    await recompute(user.id, user.timezone, input.listId);
     touch(input.listId);
   },
 );
@@ -71,6 +79,7 @@ export const updateListDeadlineAction = action(
   z.object({ listId, deadline: localDate.nullable() }),
   async (input, user) => {
     await lists.updateListDeadline(db(), user.id, input, await todayFor(user.timezone));
+    await recompute(user.id, user.timezone, input.listId);
     touch(input.listId);
   },
 );
@@ -79,12 +88,13 @@ export const setListArchivedAction = action(
   z.object({ listId, archived: z.boolean() }),
   async (input, user) => {
     await lists.setListArchived(db(), user.id, input);
+    await recompute(user.id, user.timezone, input.listId);
     touch(input.listId);
   },
 );
 
 export const deleteListAction = action(z.object({ listId }), async (input, user) => {
-  await lists.deleteList(db(), user.id, input);
+  await lists.deleteList(db(), user.id, input, await todayFor(user.timezone));
   touch();
 });
 
