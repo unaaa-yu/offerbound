@@ -7,19 +7,10 @@ import { requireUser } from "@/server/auth/session";
 import { now } from "@/server/clock";
 import { db } from "@/server/db/client";
 import { todayIn } from "@/server/domain/dates";
+import { formatLongDate } from "@/lib/format";
 import { getProgress } from "@/server/queries/progress";
 import { listErrorTags } from "@/server/services/error-tags.service";
 import { getEstMinutes } from "@/server/services/settings";
-
-function formatLongDate(date: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-}
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();

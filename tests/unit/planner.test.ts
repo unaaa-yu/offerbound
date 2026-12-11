@@ -97,6 +97,17 @@ describe("planDay", () => {
     expect(toInsert.map((t) => t.estMinutes)).toEqual([20, 20, 20, 35]);
   });
 
+  it("leaves problems already scheduled on a later day for that day", () => {
+    const later = new Set([`problem:${NC150[0].problemId}`]);
+    const { toInsert } = planDay(input({ scheduledLater: later }));
+    expect(toInsert.map((t) => t.title)).toEqual([
+      "Valid Anagram",
+      "Two Sum",
+      "Group Anagrams",
+      "Top K Frequent Elements",
+    ]);
+  });
+
   it("adds nothing when run again on its own output", () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 20 }), fc.integer({ min: 0, max: 20 }), (q1, q2) => {

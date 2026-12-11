@@ -1,18 +1,25 @@
 # Progress
 
-## Current milestone: M3 daily hub (PR A open, waiting for merge; PR B next)
+## Current milestone: M3 daily hub (PR A merged as #7; PR B open, waiting for merge)
 
 Plan: [docs/plans/2026-12-11-m3-daily-hub.md](../plans/2026-12-11-m3-daily-hub.md) (deviations under "执行中的偏差")
 
-### Done (PR A)
+### Done (PR A, merged as #7 on 2026-12-11)
 - `domain/planner.ts`: `planDay` (carry-over, top-up by list priority, dedupe), `canUncomplete`, `nextCandidate`, with property tests.
 - `daily-plan.service.ts`: `ensureDailyPlan` (transaction-scoped advisory lock), `recomputeTodayForList`, `addToToday`, skip/unskip/delete/reorder, `setAvailableMinutes`, `moveExtrasToTomorrow`, `pullOneMore`.
 - `task-completion.service.ts`: complete and undo (today and yesterday only); problem tasks write a log through `logPractice`. Logging elsewhere ticks off today's task; deleting the log reopens it.
 - `todayDonePoints` now counts problems first solved today.
 - `/today`: time budget with overload warning, list status strip and behind banner, grouped task board with drag, QuickLog completion, add task or problem.
 
-### Next (PR B)
-- Carried prompt (Keep / Reschedule / Drop), rest-day banner, Pull 1 more, empty states, reflection, `/calendar`, `/today/[date]`.
+### Done (PR B)
+- `resolveCarried`: Keep pins the task and restarts its count; Reschedule moves it to a later day with a fresh count; Drop skips it and sends a list problem to the back of its list.
+- The planner leaves problems already scheduled on a later day for that day (`scheduledLater`), so rescheduled problems aren't planned twice.
+- `saveReflection` (today or earlier) and `getCalendarMonth` (Monday-first weeks, done/total, reflection, mood).
+- `/today`: carried prompt, rest-day and all-done banners with Pull 1 more, empty state for lists without a deadline, reflection card with mood.
+- `/calendar` month view and `/today/[date]` (read-only; yesterday's completions can still be undone). Calendar is in the nav.
+
+### Next
+- After PR B merges: M4 plan (papers and projects, "+ Today" from any source).
 
 ## Custom error tags (merged as PR #4 on 2026-12-11)
 

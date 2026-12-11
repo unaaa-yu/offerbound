@@ -10,6 +10,7 @@ const NAV = [
   { href: "/today", label: "Today", icon: "sun" },
   { href: "/lists", label: "Lists", icon: "book" },
   { href: "/log", label: "Log", icon: "check" },
+  { href: "/calendar", label: "Calendar", icon: "calendar" },
 ] as const;
 
 export function Nav() {
