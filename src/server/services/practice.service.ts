@@ -7,10 +7,12 @@ import {
   practiceLogs,
   practiceLogTags,
   problems,
+  quotaHits,
   userProblems,
 } from "@/server/db/schema";
 import type { LocalDate } from "@/server/domain/dates";
 import { recomputeProgress, type Outcome } from "@/server/domain/status";
+import { quotaMetToday } from "@/server/queries/lists";
 
 import { assertOwnedErrorTags, type ErrorTag } from "./error-tags.service";
 import { getOwnedList } from "./list.service";
@@ -109,6 +111,11 @@ async function syncProgress(tx: Conn, userId: string, problemId: number): Promis
   return row;
 }
 
+async function recordQuotaHit(tx: Conn, userId: string, practicedOn: string, today: LocalDate) {
+  if (practicedOn !== today || !(await quotaMetToday(tx, userId, today))) return;
+  await tx.insert(quotaHits).values({ userId, day: today }).onConflictDoNothing();
+}
+
 async function getOwnedLog(db: Conn, userId: string, logId: string) {
   const [log] = await db
     .select()
@@ -151,6 +158,7 @@ export async function logPractice(db: Db, userId: string, input: LogInput, today
       customErrorTagIds: input.customErrorTagIds ?? [],
     });
     const userProblem = await syncProgress(tx, userId, problem.id);
+    await recordQuotaHit(tx, userId, log.practicedOn, today);
     // Review scheduling (SM-2) hooks in here from v0.2.
     return { log, userProblem };
   });
@@ -181,6 +189,7 @@ export async function updateLog(db: Db, userId: string, input: LogPatch, today: 
       });
     }
     const userProblem = await syncProgress(tx, userId, current.problemId);
+    await recordQuotaHit(tx, userId, log.practicedOn, today);
     return { log, userProblem };
   });
 }

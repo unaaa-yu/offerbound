@@ -104,3 +104,14 @@ export const reviewSchedules = pgTable(
       .where(sql`${t.suspended} = false`),
   ],
 );
+
+export const quotaHits = pgTable(
+  "quota_hits",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
