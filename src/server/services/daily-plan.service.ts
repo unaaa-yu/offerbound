@@ -349,6 +349,46 @@ export async function setAvailableMinutes(
 
 const OPEN_OR_DONE = ["todo", "done"] as const;
 
+/** Copies open tasks onto another day's plan as carry-overs and marks the originals carried. */
+async function moveTasks(
+  tx: Conn,
+  userId: string,
+  tasks: TaskRow[],
+  date: LocalDate,
+  change: (t: TaskRow) => Partial<TaskRow>,
+) {
+  await lockDay(tx, userId, date);
+  const target = await upsertPlanRow(tx, userId, date);
+  const targetTasks = await tasksOf(tx, target.id);
+  const positions = keysAfter(lastPosition(targetTasks.map((r) => r.task)), tasks.length);
+  await tx
+    .insert(taskItems)
+    .values(
+      tasks.map((t, n) => ({
+        ...t,
+        id: undefined,
+        dailyPlanId: target.id,
+        status: "todo" as const,
+        source: "carryover" as const,
+        carriedFromId: t.id,
+        position: positions[n],
+        completedAt: null,
+        writeback: null,
+        ...change(t),
+      })),
+    )
+    .onConflictDoNothing();
+  await tx
+    .update(taskItems)
+    .set({ status: "carried" })
+    .where(
+      inArray(
+        taskItems.id,
+        tasks.map((t) => t.id),
+      ),
+    );
+}
+
 /** Moves the last unpinned planned tasks to tomorrow until today fits in the available time. */
 export async function moveExtrasToTomorrow(db: Db, userId: string, today: LocalDate) {
   const tomorrow = addDays(today, 1);
@@ -370,36 +410,7 @@ export async function moveExtrasToTomorrow(db: Db, userId: string, today: LocalD
     }
     if (!moving.length) return { moved: 0 };
 
-    await lockDay(tx, userId, tomorrow);
-    const next = await upsertPlanRow(tx, userId, tomorrow);
-    const nextTasks = await tasksOf(tx, next.id);
-    const positions = keysAfter(lastPosition(nextTasks.map((r) => r.task)), moving.length);
-    await tx
-      .insert(taskItems)
-      .values(
-        moving.map((t, n) => ({
-          ...t,
-          id: undefined,
-          dailyPlanId: next.id,
-          status: "todo" as const,
-          source: "carryover" as const,
-          carryCount: t.carryCount + 1,
-          carriedFromId: t.id,
-          position: positions[n],
-          completedAt: null,
-          writeback: null,
-        })),
-      )
-      .onConflictDoNothing();
-    await tx
-      .update(taskItems)
-      .set({ status: "carried" })
-      .where(
-        inArray(
-          taskItems.id,
-          moving.map((t) => t.id),
-        ),
-      );
+    await moveTasks(tx, userId, moving, tomorrow, (t) => ({ carryCount: t.carryCount + 1 }));
     return { moved: moving.length };
   });
 }
@@ -422,4 +433,51 @@ export async function pullOneMore(db: Db, userId: string, today: LocalDate) {
     { kind: "problem", problemId: next.candidate.problemId, listId: next.listId },
     today,
   );
+}
+
+export const CARRY_PROMPT_AT = 3;
+
+export type CarriedResolution =
+  | { taskId: string; action: "keep" }
+  | { taskId: string; action: "drop" }
+  | { taskId: string; action: "reschedule"; date: LocalDate };
+
+/** Answers the prompt shown for a task carried over too many times. */
+export async function resolveCarried(
+  db: Db,
+  userId: string,
+  input: CarriedResolution,
+  today: LocalDate,
+) {
+  return db.transaction(async (tx) => {
+    const { planDate, ...task } = await getOwnedTask(tx, userId, input.taskId);
+    if (task.status !== "todo" || planDate !== today) {
+      throw new AppError("CONFLICT", "Only today's open tasks can be resolved.");
+    }
+    if (input.action === "keep") {
+      await tx.update(taskItems).set({ pinned: true }).where(eq(taskItems.id, task.id));
+    } else if (input.action === "drop") {
+      await tx.update(taskItems).set({ status: "skipped" }).where(eq(taskItems.id, task.id));
+    } else {
+      if (input.date <= today) throw new AppError("CONFLICT", "Pick a day after today.");
+      await moveTasks(tx, userId, [task], input.date, () => ({ carryCount: 0, pinned: true }));
+    }
+  });
+}
+
+/** Reflection is kept for today and earlier days, never for the future. */
+export async function saveReflection(
+  db: Db,
+  userId: string,
+  input: { date: LocalDate; reflection: string | null; mood: number | null },
+  today: LocalDate,
+) {
+  if (input.date > today) throw new AppError("CONFLICT", "You can't reflect on a future day.");
+  return db.transaction(async (tx) => {
+    const plan = await upsertPlanRow(tx, userId, input.date);
+    await tx
+      .update(dailyPlans)
+      .set({ reflection: input.reflection?.trim() || null, mood: input.mood })
+      .where(eq(dailyPlans.id, plan.id));
+  });
 }

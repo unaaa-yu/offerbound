@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ERROR_TYPES, OUTCOMES, PATTERNS } from "@/lib/constants";
 import { todayFor } from "@/server/clock";
 import { db } from "@/server/db/client";
+import { asLocalDate } from "@/server/domain/dates";
 import * as plans from "@/server/services/daily-plan.service";
 import { completeTask, uncompleteTask } from "@/server/services/task-completion.service";
 
@@ -103,3 +104,29 @@ export const pullOneMoreAction = action(z.object({}), async (_input, user) => {
   refresh();
   return { title: res.task.title };
 });
+
+const localDate = z.iso.date().transform(asLocalDate);
+
+export const resolveCarriedAction = action(
+  z.discriminatedUnion("action", [
+    z.object({ taskId, action: z.literal("keep") }),
+    z.object({ taskId, action: z.literal("drop") }),
+    z.object({ taskId, action: z.literal("reschedule"), date: localDate }),
+  ]),
+  async (input, user) => {
+    await plans.resolveCarried(db(), user.id, input, await todayFor(user.timezone));
+    refresh();
+  },
+);
+
+export const saveReflectionAction = action(
+  z.object({
+    date: localDate,
+    reflection: z.string().max(4000).nullable(),
+    mood: z.number().int().min(1).max(5).nullable(),
+  }),
+  async (input, user) => {
+    await plans.saveReflection(db(), user.id, input, await todayFor(user.timezone));
+    refresh();
+  },
+);
