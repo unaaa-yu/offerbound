@@ -39,3 +39,12 @@ test("coins from practice feed Tuanzi on the Today page", async ({ page }) => {
   await expect(page.getByTestId("pet-coins")).toHaveText("0");
   await expect(page.getByTestId("coins")).toHaveText("0");
 });
+
+test("the help button explains XP, coins and fullness", async ({ page }) => {
+  await setNow(page, "2026-12-08T17:00:00Z");
+  await devLogin(page);
+  await page.getByRole("button", { name: "How XP and coins work" }).click();
+  const dialog = page.getByRole("dialog", { name: "How XP, coins and Tuanzi work" });
+  await expect(dialog).toContainText("Spend 30 coins to feed Tuanzi a fish.");
+  await expect(dialog).toContainText("It drops 17 each working day");
+});

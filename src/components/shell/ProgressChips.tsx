@@ -1,6 +1,8 @@
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import type { Progress } from "@/server/queries/progress";
 
+import { PetHelp } from "./PetHelp";
+
 function Chip({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <span
@@ -29,6 +31,7 @@ export function ProgressChips({ progress, coins }: { progress: Progress; coins: 
         <PixelIcon shape="coin" size={14} className="text-amber-500" />
         <span data-testid="coins">{coins}</span>
       </Chip>
+      <PetHelp />
       <Chip title={`${progress.intoLevel} / ${progress.toNext} XP into this level`}>
         Lv.<span data-testid="level">{progress.level}</span>
       </Chip>
