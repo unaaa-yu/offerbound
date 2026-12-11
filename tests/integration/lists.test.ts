@@ -74,7 +74,7 @@ describe("list service", () => {
     await notFound(lists.addProblemsToList(db, B, { listId, problemIds: [2] }));
     await notFound(lists.removeListItem(db, B, { itemId: item.id }));
     await notFound(lists.reorderListItem(db, B, { itemId: item.id }));
-    await notFound(lists.deleteList(db, B, { listId }));
+    await notFound(lists.deleteList(db, B, { listId }, TODAY));
     expect(await getListsOverview(db, B, TODAY)).toEqual([]);
   });
 
@@ -158,7 +158,7 @@ describe("list service", () => {
     await lists.setListArchived(db, A, { listId, archived: false });
     [l] = await getListsOverview(db, A, TODAY);
     expect(l).toMatchObject({ archived: false, isActive: true });
-    await lists.deleteList(db, A, { listId });
+    await lists.deleteList(db, A, { listId }, TODAY);
     expect(await getListsOverview(db, A, TODAY)).toEqual([]);
   });
 

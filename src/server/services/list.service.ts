@@ -3,11 +3,13 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { AppError } from "@/lib/result";
 import type { Conn, Db } from "@/server/db/client";
 import {
+  dailyPlans,
   listItems,
   presetListItems,
   presetLists,
   problemLists,
   problems,
+  taskItems,
   userProblems,
 } from "@/server/db/schema";
 import type { LocalDate } from "@/server/domain/dates";
@@ -205,9 +207,33 @@ export async function setListArchived(
     .where(eq(problemLists.id, input.listId));
 }
 
-export async function deleteList(db: Db, userId: string, input: { listId: string }) {
+/** Today's untouched new problems leave with the list; done, moved or carried tasks stay. */
+export async function deleteList(
+  db: Db,
+  userId: string,
+  input: { listId: string },
+  today: LocalDate,
+) {
   await getOwnedList(db, userId, input.listId);
-  await db.delete(problemLists).where(eq(problemLists.id, input.listId));
+  await db.transaction(async (tx) => {
+    await tx.delete(taskItems).where(
+      and(
+        eq(taskItems.listId, input.listId),
+        eq(taskItems.source, "auto_new"),
+        eq(taskItems.status, "todo"),
+        eq(taskItems.pinned, false),
+        eq(taskItems.carryCount, 0),
+        inArray(
+          taskItems.dailyPlanId,
+          tx
+            .select({ id: dailyPlans.id })
+            .from(dailyPlans)
+            .where(and(eq(dailyPlans.userId, userId), eq(dailyPlans.planDate, today))),
+        ),
+      ),
+    );
+    await tx.delete(problemLists).where(eq(problemLists.id, input.listId));
+  });
 }
 
 export async function addProblemsToList(

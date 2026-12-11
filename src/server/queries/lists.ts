@@ -1,4 +1,4 @@
-import { and, asc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, ilike, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 
 import type { Conn } from "@/server/db/client";
 import { listItems, patterns, problemLists, problems, userProblems } from "@/server/db/schema";
@@ -28,6 +28,7 @@ export type ListItemView = {
   patternSlug: string;
   position: string;
   status: ProblemStatus;
+  firstSolvedOn: string | null;
 };
 
 export type ListSummary = {
@@ -62,6 +63,7 @@ async function itemsFor(db: Conn, userId: string, listIds: string[]) {
       patternSlug: listItems.patternSlug,
       position: listItems.position,
       status: userProblems.status,
+      firstSolvedOn: userProblems.firstSolvedOn,
     })
     .from(listItems)
     .innerJoin(problems, eq(problems.id, listItems.problemId))
@@ -75,14 +77,20 @@ async function itemsFor(db: Conn, userId: string, listIds: string[]) {
     .sort((a, b) => comparePositions(a.position, b.position));
 }
 
+type QuotaItem = { difficulty: Difficulty; status: ProblemStatus; firstSolvedOn: string | null };
+
 function summarize(
   list: ListRow,
-  items: { difficulty: Difficulty; status: ProblemStatus }[],
+  items: QuotaItem[],
   settings: PlanSettings,
   today: LocalDate,
 ): ListSummary {
   const weightMode = list.weightMode ?? settings.weightMode;
   const bufferDays = list.bufferDays ?? settings.bufferDays;
+  const weights = weightsFor(weightMode, settings);
+  const todayDonePoints = items
+    .filter((i) => isDone(i.status) && i.firstSolvedOn === today)
+    .reduce((sum, i) => sum + weights[i.difficulty], 0);
   return {
     id: list.id,
     name: list.name,
@@ -103,10 +111,10 @@ function summarize(
       bufferDays,
       restWeekdays: settings.restWeekdays,
       items,
-      weights: weightsFor(weightMode, settings),
+      weights,
       anchorDate: list.anchorDate as LocalDate,
       anchorDonePoints: list.anchorDonePoints,
-      todayDonePoints: 0,
+      todayDonePoints,
     }),
   };
 }
@@ -131,6 +139,48 @@ export async function getListsOverview(db: Conn, userId: string, today: LocalDat
       today,
     ),
   );
+}
+
+export type ListPlan = {
+  summary: ListSummary;
+  weights: ReturnType<typeof weightsFor>;
+  candidates: { problemId: number; title: string; difficulty: Difficulty }[];
+};
+
+/** Lists that feed the daily plan: active, not archived, with a deadline, by priority. */
+export async function activeListPlans(
+  db: Conn,
+  userId: string,
+  today: LocalDate,
+): Promise<ListPlan[]> {
+  const settings = await getPlanSettings(db, userId);
+  const lists = await db
+    .select()
+    .from(problemLists)
+    .where(
+      and(
+        eq(problemLists.userId, userId),
+        eq(problemLists.isActive, true),
+        isNull(problemLists.archivedAt),
+        isNotNull(problemLists.deadline),
+      ),
+    )
+    .orderBy(asc(problemLists.priority), asc(problemLists.createdAt));
+  const items = await itemsFor(
+    db,
+    userId,
+    lists.map((l) => l.id),
+  );
+  return lists.map((l) => {
+    const own = items.filter((i) => i.listId === l.id);
+    return {
+      summary: summarize(l, own, settings, today),
+      weights: weightsFor(l.weightMode ?? settings.weightMode, settings),
+      candidates: own
+        .filter((i) => !isDone(i.status))
+        .map((i) => ({ problemId: i.problemId, title: i.title, difficulty: i.difficulty })),
+    };
+  });
 }
 
 export type ListDetail = Awaited<ReturnType<typeof getListDetail>>;

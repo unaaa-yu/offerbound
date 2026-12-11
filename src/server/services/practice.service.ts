@@ -1,16 +1,19 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { AppError } from "@/lib/result";
 import type { Conn, Db } from "@/server/db/client";
 import {
+  dailyPlans,
   errorTags,
   practiceLogs,
   practiceLogTags,
   problems,
   quotaHits,
+  taskItems,
   userProblems,
 } from "@/server/db/schema";
 import type { LocalDate } from "@/server/domain/dates";
+import { buildDedupeKey } from "@/server/domain/planner";
 import { recomputeProgress, type Outcome } from "@/server/domain/status";
 import { quotaMetToday } from "@/server/queries/lists";
 
@@ -125,7 +128,34 @@ async function getOwnedLog(db: Conn, userId: string, logId: string) {
   return log;
 }
 
-export async function logPractice(db: Db, userId: string, input: LogInput, today: LocalDate) {
+/** A problem logged outside Today also ticks off that day's open task for it. */
+async function completeLinkedTask(
+  tx: Conn,
+  userId: string,
+  problemId: number,
+  practicedOn: string,
+  logId: string,
+) {
+  await tx
+    .update(taskItems)
+    .set({ status: "done", completedAt: new Date(), writeback: { logId } })
+    .where(
+      and(
+        eq(taskItems.userId, userId),
+        eq(taskItems.status, "todo"),
+        eq(taskItems.dedupeKey, buildDedupeKey("problem", problemId)),
+        inArray(
+          taskItems.dailyPlanId,
+          tx
+            .select({ id: dailyPlans.id })
+            .from(dailyPlans)
+            .where(and(eq(dailyPlans.userId, userId), eq(dailyPlans.planDate, practicedOn))),
+        ),
+      ),
+    );
+}
+
+export async function logPractice(db: Conn, userId: string, input: LogInput, today: LocalDate) {
   assertNotFuture(input.practicedOn, today);
   const [problem] = await db
     .select({ id: problems.id, patternSlug: problems.patternSlug })
@@ -158,6 +188,8 @@ export async function logPractice(db: Db, userId: string, input: LogInput, today
       customErrorTagIds: input.customErrorTagIds ?? [],
     });
     const userProblem = await syncProgress(tx, userId, problem.id);
+    if (!input.taskItemId)
+      await completeLinkedTask(tx, userId, problem.id, log.practicedOn, log.id);
     await recordQuotaHit(tx, userId, log.practicedOn, today);
     // Review scheduling (SM-2) hooks in here from v0.2.
     return { log, userProblem };
@@ -194,10 +226,20 @@ export async function updateLog(db: Db, userId: string, input: LogPatch, today: 
   });
 }
 
-export async function deleteLog(db: Db, userId: string, input: { logId: string }) {
+export async function deleteLog(db: Conn, userId: string, input: { logId: string }) {
   return db.transaction(async (tx) => {
     const log = await getOwnedLog(tx, userId, input.logId);
     await tx.delete(practiceLogs).where(eq(practiceLogs.id, log.id));
+    await tx
+      .update(taskItems)
+      .set({ status: "todo", completedAt: null, writeback: null })
+      .where(
+        and(
+          eq(taskItems.userId, userId),
+          eq(taskItems.status, "done"),
+          sql`${taskItems.writeback}->>'logId' = ${log.id}`,
+        ),
+      );
     const userProblem = await syncProgress(tx, userId, log.problemId);
     return { userProblem };
   });
