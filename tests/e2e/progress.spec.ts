@@ -18,6 +18,7 @@ test("logging a problem adds XP and starts a streak in the header", async ({ pag
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(dialog.getByRole("combobox", { name: "Problem" })).toHaveValue("Two Sum");
+  await expect(dialog.getByRole("radio", { name: /Solved alone/ })).toBeFocused();
   await page.keyboard.press("1");
   await expect(dialog.getByRole("radio", { name: /Solved alone/ })).toHaveAttribute(
     "aria-checked",

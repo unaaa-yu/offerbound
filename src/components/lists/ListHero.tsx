@@ -1,5 +1,7 @@
 import { Tuanzi } from "@/components/pixel/Tuanzi";
+import { MOOD_LINES } from "@/server/domain/pet";
 import type { ListSummary } from "@/server/queries/lists";
+import type { PetView } from "@/server/queries/pet";
 import type { Progress } from "@/server/queries/progress";
 
 function bubbleText(list: ListSummary) {
@@ -7,7 +9,6 @@ function bubbleText(list: ListSummary) {
   const unit = list.weightMode === "uniform" ? "problems" : "pts";
   if (!list.deadline) return "Set a deadline and I'll pace you!";
   if (q.overdue) return "Past the deadline. Let's finish strong!";
-  if (q.isRestDay) return "Rest day today. Nap time!";
   if (q.status.kind === "behind") return `A bit behind. ${q.todayQuotaPoints} ${unit} today helps!`;
   return `${q.todayQuotaPoints} ${unit} today and we're right on pace!`;
 }
@@ -15,10 +16,12 @@ function bubbleText(list: ListSummary) {
 export function ListHero({
   list,
   progress,
+  pet,
   children,
 }: {
   list: ListSummary;
   progress: Progress;
+  pet: PetView;
   children: React.ReactNode;
 }) {
   const pct = list.itemCount ? Math.round((list.doneCount / list.itemCount) * 100) : 0;
@@ -51,9 +54,9 @@ export function ListHero({
       </div>
       <div className="flex shrink-0 flex-col items-center gap-1 self-stretch">
         <p className="max-w-44 rounded-xl border-2 border-foreground bg-card px-3 py-1.5 text-center text-xs font-bold shadow-[3px_3px_0_var(--color-primary)]">
-          {bubbleText(list)}
+          {pet.mood === "happy" ? bubbleText(list) : MOOD_LINES[pet.mood]}
         </p>
-        <Tuanzi mood={list.quota.isRestDay ? "sleep" : "happy"} scale={5} className="mt-auto" />
+        <Tuanzi mood={pet.mood} scale={5} className="mt-auto" />
       </div>
     </section>
   );

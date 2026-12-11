@@ -24,7 +24,7 @@ BEGIN
     'user_problems', 'problem_lists', 'list_items', 'practice_logs', 'review_schedules',
     'recommendations', 'ai_list_proposals', 'ai_calls', 'projects', 'milestones',
     'project_tasks', 'papers', 'applications', 'daily_plans', 'task_items', 'error_tags',
-    'quota_hits'
+    'quota_hits', 'pets'
   ] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('DROP POLICY IF EXISTS own_rows ON public.%I', t);

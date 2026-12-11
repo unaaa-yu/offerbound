@@ -6,3 +6,4 @@ export * from "./practice";
 export * from "./coach";
 export * from "./projects";
 export * from "./daily";
+export * from "./pets";
