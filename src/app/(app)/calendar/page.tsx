@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { MOODS } from "@/components/today/ReflectionCard";
+import { MOODS } from "@/lib/moods";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/auth/session";
 import { todayFor } from "@/server/clock";

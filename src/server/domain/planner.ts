@@ -82,6 +82,8 @@ export type PlannerInput = {
   /** Problems already solved; unfinished tasks for them are not carried. */
   solvedProblemIds: ReadonlySet<number>;
   lists: readonly ListPlanInput[];
+  /** Dedupe keys already planned on a later day; top-up leaves them for that day. */
+  scheduledLater?: ReadonlySet<string>;
   estMinutes: EstTable;
   lastPosition: string | null;
 };
@@ -194,6 +196,7 @@ export function planDay(i: PlannerInput): PlannerOutput {
     for (const c of l.candidates) {
       if (need <= 0) break;
       if (keys.has(buildDedupeKey("review", c.problemId))) continue;
+      if (i.scheduledLater?.has(buildDedupeKey("problem", c.problemId))) continue;
       if (push(problemTask(c, l.listId, i.date, i.estMinutes, "auto_new"), c.difficulty)) {
         need -= l.weights[c.difficulty];
       }

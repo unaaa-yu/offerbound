@@ -4,16 +4,9 @@ import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { run } from "@/lib/client-action";
+import { MOODS } from "@/lib/moods";
 import { cn } from "@/lib/utils";
 import { saveReflectionAction } from "@/server/actions/today";
-
-export const MOODS = [
-  { value: 1, emoji: "😫", label: "Rough" },
-  { value: 2, emoji: "😕", label: "Meh" },
-  { value: 3, emoji: "😐", label: "Okay" },
-  { value: 4, emoji: "🙂", label: "Good" },
-  { value: 5, emoji: "🤩", label: "Great" },
-] as const;
 
 export function ReflectionCard({
   date,
@@ -33,7 +26,7 @@ export function ReflectionCard({
     });
 
   return (
-    <section aria-label="Reflection" className="flex flex-col gap-3 rounded-xl border-2 p-4">
+    <section aria-label="Daily reflection" className="flex flex-col gap-3 rounded-xl border-2 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-bold">How did it go?</h2>
         <div role="radiogroup" aria-label="Mood" className="flex gap-1">

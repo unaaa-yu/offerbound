@@ -23,9 +23,7 @@ export default async function TodayPage() {
   const user = await requireUser();
   const today = await todayFor(user.timezone);
   const day = await getToday(db(), user.id, today);
-  const stale = day.tasks.filter(
-    (t) => t.status === "todo" && !t.pinned && t.carryCount >= CARRY_PROMPT_AT,
-  );
+  const stale = day.tasks.filter((t) => t.status === "todo" && t.carryCount >= CARRY_PROMPT_AT);
   const allDone = day.totals.total > 0 && day.totals.done === day.totals.total;
   const noDeadlines = day.lists.length > 0 && day.lists.every((l) => !l.deadline);
 
