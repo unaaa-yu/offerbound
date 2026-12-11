@@ -52,8 +52,16 @@ export type DayView = {
   isRestDay: boolean;
 };
 
-/** A day as it stands, without generating anything. */
-export async function getDay(db: Conn, userId: string, date: LocalDate): Promise<DayView> {
+/**
+ * A day as it stands, without generating anything. Past days keep tasks that moved on to a
+ * later day, since they were still planned that day.
+ */
+export async function getDay(
+  db: Conn,
+  userId: string,
+  date: LocalDate,
+  { past = false }: { past?: boolean } = {},
+): Promise<DayView> {
   const settings = await getPlanSettings(db, userId);
   const [plan] = await db
     .select()
@@ -73,7 +81,7 @@ export async function getDay(db: Conn, userId: string, date: LocalDate): Promise
         .where(eq(taskItems.dailyPlanId, plan.id))
     : [];
   const tasks: TaskView[] = rows
-    .filter((r) => r.task.status !== "carried")
+    .filter((r) => past || r.task.status !== "carried")
     .sort((a, b) => comparePositions(a.task.position, b.task.position))
     .map(({ task: t, ...p }) => ({
       id: t.id,
@@ -99,7 +107,7 @@ export async function getDay(db: Conn, userId: string, date: LocalDate): Promise
             }
           : null,
     }));
-  const counted = tasks.filter((t) => t.status === "todo" || t.status === "done");
+  const counted = tasks.filter((t) => t.status !== "skipped");
   const estMinutes = counted.reduce((s, t) => s + t.estMinutes, 0);
   const available = plan?.availableMinutes ?? 0;
   const lists = (await getListsOverview(db, userId, date)).filter((l) => l.isActive && !l.archived);

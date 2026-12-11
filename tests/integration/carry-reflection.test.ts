@@ -99,6 +99,16 @@ describe("resolveCarried", () => {
 });
 
 describe("saveReflection and calendar", () => {
+  it("counts tasks that moved on as planned on their original day", async () => {
+    await carriedThrice();
+    const tue = await getDay(db, A, TUE, { past: true });
+    expect(tue.tasks.map((t) => t.status)).toEqual(["carried", "carried", "carried", "carried"]);
+    expect(tue.totals).toMatchObject({ done: 0, total: 4 });
+    expect((await getDay(db, A, TUE)).tasks).toEqual([]);
+    const days = (await getCalendarMonth(db, A, "2026-12")).weeks.flat();
+    expect(days.find((d) => d.date === TUE)).toMatchObject({ done: 0, total: 4 });
+  });
+
   it("saves reflection for today or earlier and shows it on the calendar", async () => {
     await plans.addToToday(db, A, { kind: "custom", title: "Read DDIA ch. 5" }, TUE);
     const [task] = (await getDay(db, A, TUE)).tasks;

@@ -21,7 +21,7 @@ export default async function DayPage({ params }: PageProps<"/today/[date]">) {
   const today = await todayFor(user.timezone);
   if (date === today) redirect("/today");
   if (date > today) notFound();
-  const day = await getDay(db(), user.id, date);
+  const day = await getDay(db(), user.id, date, { past: true });
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">

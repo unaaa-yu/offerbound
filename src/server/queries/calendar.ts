@@ -53,7 +53,7 @@ export async function getCalendarMonth(
       reflection: dailyPlans.reflection,
       mood: dailyPlans.mood,
       done: sql<number>`count(${taskItems.id}) filter (where ${taskItems.status} = 'done')::int`,
-      total: sql<number>`count(${taskItems.id}) filter (where ${taskItems.status} in ('todo', 'done'))::int`,
+      total: sql<number>`count(${taskItems.id}) filter (where ${taskItems.status} <> 'skipped')::int`,
     })
     .from(dailyPlans)
     .leftJoin(taskItems, eq(taskItems.dailyPlanId, dailyPlans.id))
