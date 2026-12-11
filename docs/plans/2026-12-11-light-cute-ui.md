@@ -40,7 +40,7 @@
 ## 测试
 
 - 现有单元测试和 e2e 测试不改。如果 e2e 依赖了文字或角色（比如按钮名），保持这些文字不变。
-- `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:e2e`。
+- `pnpm lint`、`pnpm typecheck`、`pnpm test:unit`、`pnpm test:int`、`pnpm test:e2e`。
 - 本地启动后截图：题单列表、题单详情、Quick log 弹窗、/log 页、登录页，改动前后对比。
 
 ## 提交方式
