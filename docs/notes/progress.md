@@ -1,12 +1,23 @@
 # Progress
 
-## Current milestone: M2 practice log (done, PR open, waiting for merge)
+## Current milestone: custom error tags (follow-up to M2, PR open, waiting for merge)
+
+M2 merged as PR #3 on 2026-12-08.
+
+Plan: [docs/plans/2026-12-08-m2-custom-error-tags.md](../plans/2026-12-08-m2-custom-error-tags.md)
+
+### Done
+- `error_tags` table (migration `0002_custom_error_tags`, RLS in `supabase/policies.sql`); `practice_log_tags.error_tag_id` with a check that an error tag is either built-in or custom.
+- `error-tags.service.ts`: create, rename, delete, list (30 per user, 40 characters, unique ignoring case, no clash with built-in labels). `logPractice` and `updateLog` take `customErrorTagIds` and check ownership; `listLogs` returns and filters by custom tags.
+- QuickLog: custom chips plus "+ Custom" to add one inline. `/log`: custom tags in the filter and table, "Custom tags" dialog to rename or delete.
+- Tests: 6 integration tests, 1 e2e test.
+
+## M2 practice log (merged)
 
 M0 merged as PR #1 and M1 as PR #2 on 2026-12-08.
 
 Plan: [docs/plans/2026-12-08-m2-practice-log.md](../plans/2026-12-08-m2-practice-log.md)
 
-## M2 practice log
 
 ### Done
 - `domain/status.ts`: `deriveStatus` (only up, manual override wins, never derives mastered) and `recomputeProgress`, with property tests.
@@ -37,7 +48,7 @@ Plan: [docs/plans/2026-12-08-m1-catalog-lists.md](../plans/2026-12-08-m1-catalog
 - Positions use `COLLATE "C"` in SQL and `comparePositions` in JS.
 
 ### Next
-- After the M2 merge: M3 plan (daily hub / Today).
+- After this merge: M3 plan (daily hub / Today).
 - Optional: run `pnpm data:fetch` for the full LeetCode catalog, then `pnpm db:seed`.
 
 ## M0 foundation (merged)

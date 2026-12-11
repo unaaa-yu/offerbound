@@ -1,11 +1,18 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { AppError } from "@/lib/result";
 import type { Conn, Db } from "@/server/db/client";
-import { practiceLogs, practiceLogTags, problems, userProblems } from "@/server/db/schema";
+import {
+  errorTags,
+  practiceLogs,
+  practiceLogTags,
+  problems,
+  userProblems,
+} from "@/server/db/schema";
 import type { LocalDate } from "@/server/domain/dates";
 import { recomputeProgress, type Outcome } from "@/server/domain/status";
 
+import { assertOwnedErrorTags, type ErrorTag } from "./error-tags.service";
 import { getOwnedList } from "./list.service";
 
 export type ErrorType =
@@ -21,6 +28,7 @@ export type LogInput = {
   attempts?: number;
   patternTags?: string[];
   errorTypes?: ErrorType[];
+  customErrorTagIds?: string[];
   notes?: string | null;
   source: LogSource;
   listId?: string | null;
@@ -30,7 +38,14 @@ export type LogInput = {
 export type LogPatch = Partial<
   Pick<
     LogInput,
-    "practicedOn" | "durationMin" | "outcome" | "attempts" | "patternTags" | "errorTypes" | "notes"
+    | "practicedOn"
+    | "durationMin"
+    | "outcome"
+    | "attempts"
+    | "patternTags"
+    | "errorTypes"
+    | "customErrorTagIds"
+    | "notes"
   >
 > & { logId: string };
 
@@ -40,15 +55,26 @@ function assertNotFuture(day: LocalDate | undefined, today: LocalDate) {
   if (day && day > today) throw new AppError("CONFLICT", "A practice date can't be in the future.");
 }
 
-async function writeTags(tx: Conn, logId: string, patternTags: string[], errorTypes: ErrorType[]) {
+type Tags = { patternTags: string[]; errorTypes: ErrorType[]; customErrorTagIds: string[] };
+
+async function writeTags(tx: Conn, logId: string, tags: Tags) {
   await tx.delete(practiceLogTags).where(eq(practiceLogTags.logId, logId));
   const rows = [
-    ...[...new Set(patternTags)].map((patternSlug) => ({
+    ...[...new Set(tags.patternTags)].map((patternSlug) => ({
       logId,
       layer: "pattern" as const,
       patternSlug,
     })),
-    ...[...new Set(errorTypes)].map((errorType) => ({ logId, layer: "error" as const, errorType })),
+    ...[...new Set(tags.errorTypes)].map((errorType) => ({
+      logId,
+      layer: "error" as const,
+      errorType,
+    })),
+    ...[...new Set(tags.customErrorTagIds)].map((errorTagId) => ({
+      logId,
+      layer: "error" as const,
+      errorTagId,
+    })),
   ];
   if (rows.length) await tx.insert(practiceLogTags).values(rows);
 }
@@ -100,6 +126,7 @@ export async function logPractice(db: Db, userId: string, input: LogInput, today
     .where(eq(problems.id, input.problemId));
   if (!problem) throw new AppError("NOT_FOUND", "Problem not found.");
   if (input.listId) await getOwnedList(db, userId, input.listId);
+  await assertOwnedErrorTags(db, userId, input.customErrorTagIds ?? []);
 
   return db.transaction(async (tx) => {
     const [log] = await tx
@@ -118,7 +145,11 @@ export async function logPractice(db: Db, userId: string, input: LogInput, today
       })
       .returning();
     const patternTags = input.patternTags ?? (problem.patternSlug ? [problem.patternSlug] : []);
-    await writeTags(tx, log.id, patternTags, input.errorTypes ?? []);
+    await writeTags(tx, log.id, {
+      patternTags,
+      errorTypes: input.errorTypes ?? [],
+      customErrorTagIds: input.customErrorTagIds ?? [],
+    });
     const userProblem = await syncProgress(tx, userId, problem.id);
     // Review scheduling (SM-2) hooks in here from v0.2.
     return { log, userProblem };
@@ -127,6 +158,7 @@ export async function logPractice(db: Db, userId: string, input: LogInput, today
 
 export async function updateLog(db: Db, userId: string, input: LogPatch, today: LocalDate) {
   assertNotFuture(input.practicedOn, today);
+  await assertOwnedErrorTags(db, userId, input.customErrorTagIds ?? []);
   return db.transaction(async (tx) => {
     const current = await getOwnedLog(tx, userId, input.logId);
     const patch = {
@@ -140,17 +172,13 @@ export async function updateLog(db: Db, userId: string, input: LogPatch, today: 
     const [log] = Object.keys(set).length
       ? await tx.update(practiceLogs).set(set).where(eq(practiceLogs.id, current.id)).returning()
       : [current];
-    if (input.patternTags || input.errorTypes) {
-      const tags = await tx
-        .select()
-        .from(practiceLogTags)
-        .where(eq(practiceLogTags.logId, current.id));
-      await writeTags(
-        tx,
-        current.id,
-        input.patternTags ?? tags.flatMap((t) => (t.patternSlug ? [t.patternSlug] : [])),
-        input.errorTypes ?? tags.flatMap((t) => (t.errorType ? [t.errorType] : [])),
-      );
+    if (input.patternTags || input.errorTypes || input.customErrorTagIds) {
+      const existing = (await tagsForLogs(tx, [current.id])).get(current.id)!;
+      await writeTags(tx, current.id, {
+        patternTags: input.patternTags ?? existing.patternTags,
+        errorTypes: input.errorTypes ?? existing.errorTypes,
+        customErrorTagIds: input.customErrorTagIds ?? existing.customErrors.map((t) => t.id),
+      });
     }
     const userProblem = await syncProgress(tx, userId, current.problemId);
     return { log, userProblem };
@@ -166,18 +194,34 @@ export async function deleteLog(db: Db, userId: string, input: { logId: string }
   });
 }
 
+export type LogTags = {
+  patternTags: string[];
+  errorTypes: ErrorType[];
+  customErrors: ErrorTag[];
+};
+
 export async function tagsForLogs(db: Conn, logIds: string[]) {
-  const byLog = new Map<string, { patternTags: string[]; errorTypes: ErrorType[] }>();
-  for (const id of logIds) byLog.set(id, { patternTags: [], errorTypes: [] });
+  const byLog = new Map<string, LogTags>();
+  for (const id of logIds) byLog.set(id, { patternTags: [], errorTypes: [], customErrors: [] });
   if (!logIds.length) return byLog;
   const rows = await db
-    .select()
+    .select({
+      logId: practiceLogTags.logId,
+      patternSlug: practiceLogTags.patternSlug,
+      errorType: practiceLogTags.errorType,
+      errorTagId: errorTags.id,
+      errorTagLabel: errorTags.label,
+    })
     .from(practiceLogTags)
-    .where(inArray(practiceLogTags.logId, logIds));
+    .leftJoin(errorTags, eq(errorTags.id, practiceLogTags.errorTagId))
+    .where(inArray(practiceLogTags.logId, logIds))
+    .orderBy(asc(errorTags.createdAt));
   for (const t of rows) {
     const entry = byLog.get(t.logId)!;
     if (t.patternSlug) entry.patternTags.push(t.patternSlug);
     if (t.errorType) entry.errorTypes.push(t.errorType);
+    if (t.errorTagId && t.errorTagLabel)
+      entry.customErrors.push({ id: t.errorTagId, label: t.errorTagLabel });
   }
   return byLog;
 }

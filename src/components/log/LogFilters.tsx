@@ -7,9 +7,10 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
 import { ERROR_TYPES, OUTCOMES, PATTERNS } from "@/lib/constants";
 import type { LogFilters as Filters } from "@/server/queries/logs";
+import type { ErrorTag } from "@/server/services/error-tags.service";
 
 /** A GET form, so filters live in the URL. */
-export function LogFilters({ filters }: { filters: Filters }) {
+export function LogFilters({ filters, errorTags }: { filters: Filters; errorTags: ErrorTag[] }) {
   return (
     <Form action="/log" aria-label="Filters" className="flex flex-wrap items-end gap-3">
       <div className="flex flex-col gap-1.5">
@@ -57,7 +58,7 @@ export function LogFilters({ filters }: { filters: Filters }) {
         <NativeSelect
           id="f-error"
           name="errorType"
-          defaultValue={filters.errorType ?? ""}
+          defaultValue={filters.errorType ?? filters.errorTagId ?? ""}
           className="w-52"
         >
           <option value="">Any</option>
@@ -66,6 +67,15 @@ export function LogFilters({ filters }: { filters: Filters }) {
               {t.label}
             </option>
           ))}
+          {errorTags.length > 0 && (
+            <optgroup label="Custom">
+              {errorTags.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </NativeSelect>
       </div>
       <Button type="submit" variant="outline">

@@ -10,6 +10,7 @@ import {
   real,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -44,6 +45,19 @@ export const practiceLogs = pgTable(
   ],
 );
 
+export const errorTags = pgTable(
+  "error_tags",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("error_tags_user_label_uq").on(t.userId, sql`lower(${t.label})`)],
+);
+
 export const practiceLogTags = pgTable(
   "practice_log_tags",
   {
@@ -54,12 +68,13 @@ export const practiceLogTags = pgTable(
     layer: text("layer").$type<"pattern" | "error">().notNull(),
     patternSlug: text("pattern_slug").references(() => patterns.slug),
     errorType: errorTypeEnum("error_type"),
+    errorTagId: uuid("error_tag_id").references(() => errorTags.id, { onDelete: "cascade" }),
   },
   (t) => [
     check(
       "tag_layer_ck",
-      sql`(${t.layer} = 'pattern' AND ${t.patternSlug} IS NOT NULL AND ${t.errorType} IS NULL)
-        OR (${t.layer} = 'error' AND ${t.errorType} IS NOT NULL AND ${t.patternSlug} IS NULL)`,
+      sql`(${t.layer} = 'pattern' AND ${t.patternSlug} IS NOT NULL AND ${t.errorType} IS NULL AND ${t.errorTagId} IS NULL)
+        OR (${t.layer} = 'error' AND ${t.patternSlug} IS NULL AND num_nonnulls(${t.errorType}, ${t.errorTagId}) = 1)`,
     ),
     index("plt_log_idx").on(t.logId),
   ],
